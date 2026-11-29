@@ -1,52 +1,167 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
-<%-- 테스트용 화면 (AI 도움을 받아 작성, 정식 View 작업 시 교체 예정) --%>
+	pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%-- UI 디자인(HTML·CSS 구조)은 AI 도움을 받아 작성, 데이터 연결은 직접 작성 --%>
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title>관리자 진료 스케줄</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp">
+	<jsp:param name="title" value="진료 스케줄 관리" />
+</jsp:include>
 </head>
 <body>
-	<h1>관리자 진료 스케줄 연결 테스트</h1>
-	<p style="color:red">${errorMessage}</p>
+	<jsp:include page="/WEB-INF/views/common/admin-header.jsp">
+		<jsp:param name="menu" value="schedule" />
+	</jsp:include>
 
-	<p>전체 의사 수: ${doctorList.size()}</p>
+	<main class="page">
+		<div class="container-xl">
 
-	<h2>선택한 의사</h2>
-	<p>의사 번호: ${doctor.doctorId} / 이름: ${doctor.name}</p>
-	<p>일정 수: ${doctor.schedules.size()} / 휴진 수: ${doctor.offs.size()}</p>
-	<p>첫 일정: 번호 ${doctor.schedules[0].scheduleId}, 요일 ${doctor.schedules[0].dayOfWeek},
-		${doctor.schedules[0].startTime} ~ ${doctor.schedules[0].endTime}, 휴무 ${doctor.schedules[0].dayOff}</p>
-	<p>첫 휴진: 번호 ${doctor.offs[0].offId}, 날짜 ${doctor.offs[0].offDate},
-		사유 ${doctor.offs[0].reason}, 출처 ${doctor.offs[0].source}</p>
+			<h1 class="mb-3">진료 스케줄 관리</h1>
 
-	<h2>진료시간 수정</h2>
-	<form method="post" action="${pageContext.request.contextPath}/admin/schedule/">
-		<input type="hidden" name="action" value="updateSchedule">
-		<input type="hidden" name="scheduleId" value="${doctor.schedules[0].scheduleId}">
-		<input type="hidden" name="doctorId" value="${doctor.doctorId}">
-		시작 <input type="time" name="startTime">
-		종료 <input type="time" name="endTime">
-		<label><input type="checkbox" name="dayOff"> 휴무</label>
-		<button type="submit">수정</button>
-	</form>
+			<!-- 의사 선택 -->
+			<form class="card-w d-flex flex-wrap gap-3 align-items-end py-3 mb-4"
+				action="${pageContext.request.contextPath}/admin/schedule"
+				method="get">
+				<input type="hidden" name="action" value="showSchedule">
+				<div>
+					<label for="doctorId" class="form-label small">의사</label> <select
+						id="doctorId" name="doctorId" class="form-select"
+						style="width: 220px">
+						<option value="">의사를 선택해 주세요</option>
+						<c:forEach var="d" items="${doctorList}">
+							<option value="${d.doctorId}"
+								${doctor.doctorId eq d.doctorId ? 'selected' : ''}>${d.departmentName}
+								· ${d.name}</option>
+						</c:forEach>
+					</select>
+				</div>
+				<button type="submit" class="btn btn-line">조회</button>
+				<p class="small-note pb-2 mb-0">예약 가능 시간은 이 스케줄을 30분 단위로 나눠
+					계산돼요.</p>
+			</form>
 
-	<h2>휴진 등록</h2>
-	<form method="post" action="${pageContext.request.contextPath}/admin/schedule/">
-		<input type="hidden" name="action" value="createOff">
-		<input type="hidden" name="doctorId" value="${doctor.doctorId}">
-		날짜 <input type="date" name="offDate">
-		사유 <input type="text" name="reason">
-		<button type="submit">등록</button>
-	</form>
+			<c:if test="${not empty errorMessage}">
+				<div class="alert alert-danger" role="alert">
+					<c:out value="${errorMessage}" />
+				</div>
+			</c:if>
 
-	<h2>휴진 삭제</h2>
-	<form method="post" action="${pageContext.request.contextPath}/admin/schedule/">
-		<input type="hidden" name="action" value="deleteOff">
-		<input type="hidden" name="doctorId" value="${doctor.doctorId}">
-		휴진 번호 <input type="text" name="offId">
-		<button type="submit">삭제</button>
-	</form>
+			<c:if test="${empty doctor}">
+				<div class="card-w dashed text-center text-muted-w py-5">의사를
+					선택하면 진료 시간과 휴진일을 관리할 수 있어요.</div>
+			</c:if>
+
+			<c:if test="${not empty doctor }">
+				<div class="row g-4">
+
+					<!-- 요일별 진료 시간 -->
+					<div class="col-lg-7">
+						<section class="card-w">
+							<h2 style="font-size: 17px" class="mb-3">
+								<c:out value="${doctor.departmentName } · ${doctor.name }" />
+								요일별 진료 시간
+							</h2>
+
+							<c:forEach var="s" items="${doctor.schedules}">
+								<form
+									class="d-flex flex-wrap align-items-center gap-3 py-2 border-top"
+									action="${pageContext.request.contextPath}/admin/schedule"
+									method="post">
+									<input type="hidden" name="action" value="updateSchedule">
+									<input type="hidden" name="scheduleId" value="${s.scheduleId}">
+									<input type="hidden" name="doctorId" value="${doctor.doctorId}">
+
+									<strong style="width: 30px"> <c:choose>
+											<c:when test="${s.dayOfWeek eq '1' }">월</c:when>
+											<c:when test="${s.dayOfWeek eq '2' }">화</c:when>
+											<c:when test="${s.dayOfWeek eq '3' }">수</c:when>
+											<c:when test="${s.dayOfWeek eq '4' }">목</c:when>
+											<c:when test="${s.dayOfWeek eq '5' }">금</c:when>
+											<c:when test="${s.dayOfWeek eq '6' }">토</c:when>
+											<c:when test="${s.dayOfWeek eq '7' }">일</c:when>
+										</c:choose>
+									</strong>
+									<div class="form-check m-0">
+										<input class="form-check-input" type="checkbox" name="dayOff"
+											id="dayOff-${s.scheduleId}" ${s.dayOff ? 'checked' : ''}>
+										<label class="form-check-label small"
+											for="dayOff-${s.scheduleId}">휴무</label>
+									</div>
+									<input type="time" name="startTime" class="form-control"
+										style="width: 130px" value="${s.startTime}"> <span>~</span>
+									<input type="time" name="endTime" class="form-control"
+										style="width: 130px" value="${s.endTime}">
+									<button type="submit" class="btn btn-primary btn-sm">저장</button>
+								</form>
+							</c:forEach>
+
+							<c:if test="${empty doctor.schedules}">
+								<p class="small-note mt-2 mb-0">등록된 진료 시간이 없어요.</p>
+							</c:if>
+						</section>
+					</div>
+
+					<!-- 휴진일 -->
+					<div class="col-lg-5">
+						<section class="card-w">
+							<h2 style="font-size: 17px" class="mb-3">휴진일</h2>
+
+							<form class="d-flex gap-2 align-items-end mb-3"
+								action="${pageContext.request.contextPath}/admin/schedule"
+								method="post">
+								<input type="hidden" name="action" value="createOff"> <input
+									type="hidden" name="doctorId" value="${doctor.doctorId}">
+
+
+								<div>
+									<label for="offDate" class="form-label small">날짜</label> <input
+										id="offDate" name="offDate" type="date" class="form-control"
+										style="width: 150px">
+								</div>
+								<div class="flex-grow-1">
+									<label for="reason" class="form-label small">사유</label> <input
+										id="reason" name="reason" type="text" class="form-control">
+								</div>
+								<button type="submit" class="btn btn-outline-primary">추가</button>
+							</form>
+
+							<ul class="list-unstyled mb-2">
+								<c:forEach var="off" items="${doctor.offs}">
+									<li
+										class="d-flex align-items-center gap-2 py-2 border-top small">
+										<strong style="width: 130px"><fmt:formatDate
+												value="${off.offDate}" pattern="yyyy-MM-dd (E)" /></strong> <span
+										class="flex-grow-1"> <c:out value="${off.reason}" />
+									</span>
+									<c:choose>
+										<c:when test="${off.source eq 'HOLIDAY_API'}">
+											<span class="chip" style="height: 24px; font-size: 12px">공휴일 API</span>
+										</c:when>
+										<c:otherwise>
+										<form
+											action="${pageContext.request.contextPath}/admin/schedule"
+											method="post" class="m-0">
+											<button type="submit" class="btn btn-line btn-sm">삭제</button>
+											<input type="hidden" name="action" value="deleteOff">
+											<input type="hidden" name="offId" value="${off.offId}">
+											<input type="hidden" name="doctorId"
+												value="${doctor.doctorId}">
+										</form>
+										</c:otherwise>
+									</c:choose> 
+									</li>
+								</c:forEach>
+							</ul>
+							<p class="small-note mb-0">공휴일은 외부 공휴일 API로 자동 반영돼요.</p>
+						</section>
+					</div>
+
+				</div>
+			</c:if>
+
+		</div>
+	</main>
 </body>
 </html>
