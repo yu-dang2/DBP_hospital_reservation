@@ -19,7 +19,7 @@ import hospital.model.manager.ReservationManager;
 
 //메인 화면 처리 담당 Controller
 
-@WebServlet({"", "/"})
+@WebServlet({""})
 public class HomeController extends HttpServlet {
 
     private static final String VIEW_MAIN = "/WEB-INF/views/main.jsp";
