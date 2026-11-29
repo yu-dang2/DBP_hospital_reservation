@@ -116,6 +116,13 @@ public class AdminScheduleController extends HttpServlet {
 		
 		boolean dayOff = request.getParameter("dayOff") != null;
 		
+		if (!dayOff && (startTime == null || startTime.trim().isEmpty()
+	             || endTime == null || endTime.trim().isEmpty())) {
+			request.setAttribute("errorMessage", "진료 시작,종료 시간을 입력해 주세요.");
+			showSchedule(request,response);
+			return;
+		}
+		
 		DoctorSchedule doctorSchedule = new DoctorSchedule();
 		
 		doctorSchedule.setScheduleId(scheduleId);
