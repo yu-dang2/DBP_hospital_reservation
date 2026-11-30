@@ -4,7 +4,8 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <fmt:setLocale value="ko_KR" />
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
-<c:set var="dayNames" value="${{'MONDAY':'월','TUESDAY':'화','WEDNESDAY':'수','THURSDAY':'목','FRIDAY':'금','SATURDAY':'토','SUNDAY':'일'}}" />
+<%-- DAY_OF_WEEK 코드값: 1(월) ~ 7(일) --%>
+<c:set var="dayNames" value="${{'1':'월','2':'화','3':'수','4':'목','5':'금','6':'토','7':'일'}}" />
 <jsp:useBean id="now" class="java.util.Date" />
 <!DOCTYPE html>
 <html lang="ko">
