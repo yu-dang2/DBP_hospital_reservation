@@ -164,8 +164,10 @@
 														action="${pageContext.request.contextPath}/admin/reservation"
 														method="post" class="d-flex gap-1 m-0">
 														<input type="hidden" name="action" value="changeStatus">
-														<input type="hidden" name="reservationId"
-															value="${r.reservationId}">
+														<input type="hidden" name="reservationId" value="${r.reservationId}">
+														<input type="hidden" name="searchDate" value="<c:out value='${param.searchDate}'/>">
+														<input type="hidden" name="searchDoctorId" value="<c:out value='${param.searchDoctorId}'/>">
+														<input type="hidden" name="searchStatus" value="<c:out value='${param.searchStatus}'/>">
 														<button type="submit" name="status" value="COMPLETED"
 															class="btn btn-outline-primary btn-sm">진료완료</button>
 														<button type="submit" name="status" value="NOSHOW"
