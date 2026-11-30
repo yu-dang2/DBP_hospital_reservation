@@ -79,6 +79,7 @@
 											<c:when test="${s.dayOfWeek eq '5' }">금</c:when>
 											<c:when test="${s.dayOfWeek eq '6' }">토</c:when>
 											<c:when test="${s.dayOfWeek eq '7' }">일</c:when>
+											<c:otherwise><c:out value="${s.dayOfWeek}"/></c:otherwise>
 										</c:choose>
 									</strong>
 									<div class="form-check m-0">
