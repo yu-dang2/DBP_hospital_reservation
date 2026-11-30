@@ -41,15 +41,13 @@
 					method="get">
 					<input type="hidden" name="action" value="listReservations">
 					<div>
-						<label for="searchDate" class="form-label small">날짜</label> <input
-							id="searchDate" name="searchDate" type="date"
-							class="form-control">
+						<label for="searchDate" class="form-label small">날짜</label>
+						<input id="searchDate" name="searchDate" type="date" class="form-control" value="<c:out value='${param.searchDate}'/ >">
 					</div>
 					<div>
-						<label for="searchDoctorId" class="form-label small">의사</label> <select
-							id="searchDoctorId" name="searchDoctorId" class="form-select"
-							style="width: 180px">
-							<option value="">전체</option>
+						<label for="searchDoctorId" class="form-label small">의사</label>
+						<select id="searchDoctorId" name="searchDoctorId" class="form-select" style="width: 180px">
+							<option value="${d.doctorId}" ${param.searchDoctorId eq d.doctorId.toString() ? 'selected' : '' }>전체</option>
 							<c:forEach var="d" items="${doctorList}">
 								<option value="${d.doctorId}"><c:out value="${d.departmentName}·${d.name }"/></option>
 							</c:forEach>
@@ -60,10 +58,10 @@
 							id="searchStatus" name="searchStatus" class="form-select"
 							style="width: 130px">
 							<option value="">전체</option>
-							<option value="RESERVED">예약완료</option>
-							<option value="COMPLETED">진료완료</option>
-							<option value="CANCELED">취소</option>
-							<option value="NOSHOW">노쇼</option>
+							<option value="RESERVED" ${param.searchStatus eq 'RESERVED' ? 'selected' : '' }>예약완료</option>
+							<option value="COMPLETED" ${param.searchStatus eq 'COMPLETED' ? 'selected' : '' }>진료완료</option>
+							<option value="CANCELED" ${param.searchStatus eq 'CANCELED' ? 'selected' : '' }>취소</option>
+							<option value="NOSHOW" ${param.searchStatus eq 'NOSHOW' ? 'selected' : '' }>노쇼</option>
 						</select>
 					</div>
 					<button type="submit" class="btn btn-line">조회</button>
