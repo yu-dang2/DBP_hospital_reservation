@@ -36,13 +36,14 @@ public class ReservationController extends HttpServlet {
 
         try {
         	//해당 부분에 View 테스트용 코드 들어감(하단 예시)
-        	/*
-        	if ("testView".equals(action)) {
-        	    request.getRequestDispatcher(
-        	        "/WEB-INF/views/ReservationViewTest.jsp"
-        	    ).forward(request, response);
-        	}
-        	*/
+        	
+    		/*if ("testView".equals(action)) {
+        		request.getRequestDispatcher(
+            	"/WEB-INF/views/reservation/ReservationList.jsp"
+        	).forward(request, response);
+        	return;
+    		}
+    		*/
         	
             if ("showReservationForm".equals(action)) {
                 showReservationForm(request, response);
@@ -59,6 +60,7 @@ public class ReservationController extends HttpServlet {
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
             }
+            
 
         } catch (SQLException e) {
             throw new ServletException(e);
@@ -72,7 +74,7 @@ public class ReservationController extends HttpServlet {
         String action = request.getParameter("action");
 
         try {
-            if ("createReservation".equals(action)) {
+        	if ("createReservation".equals(action)) {
                 createReservation(request, response);
             } else if ("updateReservation".equals(action)) {
                 updateReservation(request, response);
@@ -81,33 +83,20 @@ public class ReservationController extends HttpServlet {
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
             }
-
+            
         } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
 
     // 1. 예약 등록 화면
-    private void showReservationForm(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
+    private void showReservationForm(HttpServletRequest request,
+                                     HttpServletResponse response)
+            throws ServletException, IOException {
 
-    	Long doctorId = parseIdParameter(request, response, "doctorId");
-
-    	if (doctorId == null) {
-    	    return;
-    	}
-
-        ReservationFormData formData =
-                reservationManager.findReservationFormData(doctorId);
-
-        if (formData == null) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-
-        request.setAttribute("formData", formData);
-        request.getRequestDispatcher("/WEB-INF/views/reservation/reservationForm.jsp")
-        	.forward(request, response);
+        request.getRequestDispatcher(
+                "/WEB-INF/views/reservation/ReservationForm.jsp"
+        ).forward(request, response);
     }
 
     // 2. 예약 등록
@@ -142,32 +131,29 @@ public class ReservationController extends HttpServlet {
 
         int result = reservationManager.createReservation(reservation);
 
-        // 등록 결과 처리
+     // 등록 결과 처리
         if (result > 0) {
-            response.sendRedirect(
-                    request.getContextPath() + "/reservation?action=listReservations");
+            // 성공 응답
+            response.setContentType("application/json; charset=UTF-8");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write("{\"success\":true}");
+            return;
 
         } else {
-            request.setAttribute("errorMessage", "예약 등록에 실패했습니다.");
-
-            // 의사 정보, 진료 일정 재조회 -> 등록 성공하면 예약 목록, 실패하면 예약 폼으로
-            ReservationFormData formData =
-                    reservationManager.findReservationFormData(doctorId);
-
-            if (formData == null) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND);
-                return;
-            }
-
-            request.setAttribute("formData", formData);
-
-            // 예약 등록 화면으로 이동하기
-            request.getRequestDispatcher("/WEB-INF/views/reservation/reservationForm.jsp")
-            		.forward(request, response);
+            // 실패 응답
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("application/json; charset=UTF-8");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write(
+                "{\"success\":false,\"message\":\"예약 등록에 실패했습니다.\"}"
+            );
+            
+            return;
         }
     }
 
     // 3. 예약 목록
+
     private void listReservations(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException, SQLException {
 
@@ -179,7 +165,7 @@ public class ReservationController extends HttpServlet {
         request.setAttribute("reservationList", reservationList); //결과 전달
 
         // 예약 목록 화면으로 이동하기
-        request.getRequestDispatcher("/WEB-INF/views/reservation/reservationList.jsp")
+        request.getRequestDispatcher("/WEB-INF/views/reservation/ReservationList.jsp")
         	.forward(request, response);
     }
 
@@ -401,5 +387,4 @@ public class ReservationController extends HttpServlet {
             return null;
         }
     }
-    
 }
