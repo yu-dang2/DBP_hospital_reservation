@@ -31,9 +31,7 @@
 						style="width: 220px">
 						<option value="">의사를 선택해 주세요</option>
 						<c:forEach var="d" items="${doctorList}">
-							<option value="${d.doctorId}"
-								${doctor.doctorId eq d.doctorId ? 'selected' : ''}>${d.departmentName}
-								· ${d.name}</option>
+							<option value="${d.doctorId}" ${doctor.doctorId eq d.doctorId ? 'selected' : ''}><c:out value="${d.departmentName} · ${d.name}"/></option>
 						</c:forEach>
 					</select>
 				</div>

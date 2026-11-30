@@ -51,8 +51,7 @@
 							style="width: 180px">
 							<option value="">전체</option>
 							<c:forEach var="d" items="${doctorList}">
-								<option value="${d.doctorId}">${d.departmentName}·
-									${d.name }</option>
+								<option value="${d.doctorId}"><c:out value="${d.departmentName}·${d.name }"/></option>
 							</c:forEach>
 						</select>
 					</div>
@@ -145,8 +144,8 @@
 									<tr>
 										<td class="fw-semibold"><fmt:formatDate
 												value="${r.reservationDate}" pattern="HH:mm" /></td>
-										<td>${r.doctor.name}</td>
-										<td>${r.member.name}</td>
+										<td><c:out value="${r.doctor.name }"/></td>
+										<td><c:out value="${r.member.name}"/></td>
 										<td><c:choose>
 												<c:when test="${r.status eq 'RESERVED'}">
 													<span class="status s-wait">예약완료</span>
