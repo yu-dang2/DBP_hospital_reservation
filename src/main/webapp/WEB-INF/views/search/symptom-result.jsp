@@ -1,52 +1,68 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List, hospital.model.domain.SymptomRecommendation, hospital.model.domain.Department" %>
-<%-- 연결 확인용 테스트 화면. 정식 View 작업 때 교체 예정 --%>
-<%!
-    // 사용자가 입력한 증상을 화면에 그대로 출력하지 않도록 HTML 특수문자 변환
-    private static String escape(String value) {
-        if (value == null) return "";
-        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                    .replace("\"", "&quot;").replace("'", "&#39;");
-    }
-%>
-<%
-    String symptom = (String) request.getAttribute("symptom");
-    boolean noMatch = (Boolean) request.getAttribute("noMatch");
-    String ctx = request.getContextPath();
-%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title>추천 진료과</title>
+  <jsp:include page="/WEB-INF/views/common/head.jsp"><jsp:param name="title" value="추천 진료과" /></jsp:include>
 </head>
 <body>
-    <h1>진료과 추천 결과 연결 테스트</h1>
-    <p>입력한 증상: <%= escape(symptom) %></p>
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
+<main class="page">
+  <div class="container-xl">
 
-    <% if (noMatch) {
-           List<Department> departmentList = (List<Department>) request.getAttribute("departmentList");
-    %>
-        <p>입력하신 증상과 일치하는 진료과를 찾지 못했어요. 아래 전체 진료과에서 선택해 주세요.</p>
-        <ul>
-        <% for (Department d : departmentList) { %>
-            <li><a href="<%= ctx %>/doctor?action=listDoctors&deptId=<%= d.getDeptId() %>"><%= d.getDeptName() %></a></li>
-        <% } %>
-        </ul>
-    <% } else {
-           List<SymptomRecommendation> recommendList = (List<SymptomRecommendation>) request.getAttribute("recommendList");
-    %>
-        <ol>
-        <% for (SymptomRecommendation rec : recommendList) { %>
-            <li>
-                <a href="<%= ctx %>/doctor?action=listDoctors&deptId=<%= rec.getDepartment().getDeptId() %>"><%= rec.getDepartment().getDeptName() %></a>
-                - <%= rec.getScore() %>점 (일치 증상: <%= rec.getMatchedKeywordText() %>)
-            </li>
-        <% } %>
-        </ol>
-        <p>추천 결과는 참고용이며, 정확한 진단은 의료진 상담이 필요합니다.</p>
-    <% } %>
+    <div class="crumb"><a href="${ctx}/">홈</a> › 증상으로 찾기</div>
 
-    <p><a href="<%= ctx %>/symptom">다시 입력하기</a></p>
+    <form class="card-w d-flex flex-wrap gap-3 align-items-end mb-4" action="${ctx}/symptom" method="post">
+      <input type="hidden" name="action" value="recommendDepartments">
+      <div class="flex-grow-1">
+        <label for="sym2" class="form-label">증상 입력</label>
+        <textarea id="sym2" name="symptom" class="form-control" rows="2" maxlength="200" required><c:out value="${symptom}" /></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">다시 추천받기</button>
+    </form>
+
+    <c:choose>
+      <c:when test="${noMatch}">
+        <section class="card-w" aria-label="일치하는 진료과 없음">
+          <p class="mb-3">입력하신 증상과 일치하는 진료과를 찾지 못했어요. 아래 전체 진료과에서 선택해 주세요.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <c:forEach var="d" items="${departmentList}">
+              <a href="${ctx}/doctor?action=listDoctors&amp;deptId=${d.deptId}" class="chip-link"><c:out value="${d.deptName}" /></a>
+            </c:forEach>
+          </div>
+        </section>
+      </c:when>
+      <c:otherwise>
+        <section aria-labelledby="recTitle">
+          <h1 id="recTitle" class="mb-1" style="font-size:24px">추천 진료과</h1>
+          <p class="text-muted-w mb-3">입력하신 증상과 관련이 높은 순서예요. 진료과를 선택하면 소속 의사를 볼 수 있어요.</p>
+          <ol class="list-unstyled d-flex flex-column gap-3 mb-3">
+            <c:forEach var="rec" items="${recommendList}" varStatus="st">
+              <li class="card-w d-flex flex-wrap align-items-center gap-4 py-3 px-4">
+                <span class="rank${st.first ? ' first' : ''}">${st.count}</span>
+                <div class="fw-bold" style="font-size:19px;width:140px"><c:out value="${rec.department.deptName}" /></div>
+                <div class="flex-grow-1" style="min-width:240px">
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <%-- 점수 막대: 1위 점수를 100%로 놓고 비교 --%>
+                    <div class="score-bar" role="img" aria-label="유사도 점수 ${rec.score}점"><span style="width:<fmt:formatNumber value='${rec.score * 100 / recommendList[0].score}' maxFractionDigits='0' groupingUsed='false' />%"></span></div>
+                    <span class="fw-semibold small text-nowrap">${rec.score}점</span>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="small-note">일치 증상</span>
+                    <c:forEach var="kw" items="${rec.matchedKeywords}"><span class="chip"><c:out value="${kw}" /></span></c:forEach>
+                  </div>
+                </div>
+                <a href="${ctx}/doctor?action=listDoctors&amp;deptId=${rec.department.deptId}" class="btn btn-outline-primary">의사 보기</a>
+              </li>
+            </c:forEach>
+          </ol>
+          <p class="small-note">추천 결과는 참고용이며, 정확한 진단은 의료진 상담이 필요합니다.</p>
+        </section>
+      </c:otherwise>
+    </c:choose>
+  </div>
+</main>
 </body>
 </html>
