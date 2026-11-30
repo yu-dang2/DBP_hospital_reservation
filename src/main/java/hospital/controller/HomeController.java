@@ -22,7 +22,7 @@ import hospital.model.manager.ReservationManager;
 @WebServlet({""})
 public class HomeController extends HttpServlet {
 
-    private static final String VIEW_MAIN = "/WEB-INF/views/main.jsp";
+    private static final String VIEW_MAIN = "/WEB-INF/views/member/main.jsp";
 
     private final MemberManager memberManager = new MemberManager();
 

@@ -22,7 +22,7 @@ public class AuthController extends HttpServlet {
     public static final String SESSION_MEMBER_ID = "memberId";
     public static final String SESSION_ROLE = "role";
 
-    private static final String VIEW_LOGIN = "/WEB-INF/views/login.jsp";
+    private static final String VIEW_LOGIN = "/WEB-INF/views/member/login.jsp";
 
     private final MemberManager memberManager = new MemberManager();
 

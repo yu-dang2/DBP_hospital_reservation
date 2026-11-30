@@ -35,8 +35,8 @@ import hospital.model.manager.MemberManager;
 })
 public class MemberController extends HttpServlet {
 
-    private static final String VIEW_SIGNUP = "/WEB-INF/views/signup.jsp";
-    private static final String VIEW_MYPAGE = "/WEB-INF/views/mypage.jsp";
+    private static final String VIEW_SIGNUP = "/WEB-INF/views/member/signup.jsp";
+    private static final String VIEW_MYPAGE = "/WEB-INF/views/member/mypage.jsp";
     private static final String SESSION_FLASH = "flashMessage";
 
     //입력값 검증 상수. 입력 항목의 최대 · 최소 길이 제한
