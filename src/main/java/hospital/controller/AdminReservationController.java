@@ -42,7 +42,7 @@ public class AdminReservationController extends HttpServlet {
     	String action = request.getParameter("action");
     	
     	try {
-    		if("listReservations".equals(action)) {
+    		if (action == null || "listReservations".equals(action)) {
     			listReservations(request, response);
     		} else if("showRecordForm".equals(action)) {
     			showRecordForm(request, response);

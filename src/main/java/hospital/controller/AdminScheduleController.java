@@ -40,7 +40,7 @@ public class AdminScheduleController extends HttpServlet {
 		String action = request.getParameter("action");
 
 		try {
-			if ("showSchedule".equals(action)) {
+			if (action == null || "showSchedule".equals(action)) {
 				showSchedule(request, response);
 			} else {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND);
