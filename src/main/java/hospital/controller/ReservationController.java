@@ -42,7 +42,8 @@ public class ReservationController extends HttpServlet {
         	
             if ("showReservationForm".equals(action)) {
                 showReservationForm(request, response);
-
+            } else if ("findDoctorsByDepartment".equals(action)) {
+                findDoctorsByDepartment(request, response);
             } else if ("listReservations".equals(action)) {
                 listReservations(request, response);
 
@@ -116,26 +117,40 @@ public class ReservationController extends HttpServlet {
             throws ServletException, IOException, SQLException {
     	
     	HttpSession session = request.getSession(false);
-    	// 로그인 연동 전 임시 테스트용: testuser의 MEMBER_ID
-    	Long memberId = 1L;
-        Long doctorId = parseIdParameter(request, response, "doctorId");
-
-        if (doctorId == null) {
-            return;
-        }
-    	/*
     	if (session == null || session.getAttribute("memberId") == null) {
     	    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "로그인이 필요합니다.");
     	    return;
     	}
 
     	Long memberId = (Long) session.getAttribute("memberId");
+    	Long departmentId = parseIdParameter(request, response, "departmentId");
+    	if (departmentId == null) {
+    	    return;
+    	}
+
+    	Long doctorId = parseIdParameter(request, response, "doctorId");
+    	if (doctorId == null) {
+    	    return;
+    	}
+
+    	List<Doctor> doctors = doctorManager.findDoctorList(departmentId);
+
+    	boolean doctorBelongsToDepartment = doctors.stream()
+    	        .anyMatch(doctor -> doctorId.equals(doctor.getDoctorId()));
+
+    	if (!doctorBelongsToDepartment) {
+    	    response.sendError(
+    	            HttpServletResponse.SC_BAD_REQUEST,
+    	            "선택한 진료과에 해당 의사가 없습니다."
+    	    );
+    	    return;
+    	}
     	
     	if (memberId == null) {
     	    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "로그인이 필요합니다.");
     	    return;
     	}
-        */
+
 
         java.util.Date reservationDate =
                 parseReservationDate(request.getParameter("reservationDate"), response);
@@ -183,9 +198,7 @@ public class ReservationController extends HttpServlet {
     private void listReservations(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException, SQLException {
 
-        //Long memberId = (Long) request.getSession().getAttribute("memberId");
-    	// 로그인 연동 전 임시 테스트용 회원 ID
-    	Long memberId = 1L;
+        Long memberId = (Long) request.getSession().getAttribute("memberId");
         // 회원 예약 내역 조회
         List<Reservation> reservationList =
                 reservationManager.findReservationsByMemberId(memberId);
@@ -412,5 +425,50 @@ public class ReservationController extends HttpServlet {
             );
             return null;
         }
+    }
+    
+ // 진료과별 의사 목록 조회
+    private void findDoctorsByDepartment(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException, SQLException {
+
+        Long deptId = parseIdParameter(request, response, "departmentId");
+        if (deptId == null) {
+            return;
+        }
+
+        List<Doctor> doctors = doctorManager.findDoctorList(deptId);
+
+        response.setContentType("application/json; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
+
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < doctors.size(); i++) {
+            Doctor doctor = doctors.get(i);
+
+            if (i > 0) {
+                json.append(",");
+            }
+
+            json.append("{")
+                .append("\"doctorId\":").append(doctor.getDoctorId()).append(",")
+                .append("\"name\":\"").append(escapeJson(doctor.getName())).append("\"")
+                .append("}");
+        }
+        json.append("]");
+
+        response.getWriter().write(json.toString());
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+
+        return value.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r");
     }
 }

@@ -16,21 +16,20 @@ import hospital.model.domain.ReservationStatus;
 import util.JDBCUtil;
 
 public class ReservationDAO {
-    private JDBCUtil jdbcUtil = null;
-
-    public ReservationDAO() {
-        jdbcUtil = new JDBCUtil();
-    }
     
     // 예약 한 건 조회 (결과가 없으면 null 반환)
     public Reservation findById(Long reservationId) throws SQLException {
-        StringBuffer query = new StringBuffer();
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, R.CREATED_AT, R.CANCELED_AT, ");
         query.append("       M.MEMBER_ID, M.NAME AS MEMBER_NAME, ");
-        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME ");
+        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME, ");
+        query.append("       dept.DEPT_NAME AS DEPARTMENT_NAME "); // 추가
+
         query.append("FROM RESERVATION R ");
-        query.append("JOIN MEMBER M          ON R.MEMBER_ID = M.MEMBER_ID ");
-        query.append("JOIN DOCTOR D          ON R.DOCTOR_ID = D.DOCTOR_ID ");
+        query.append("JOIN MEMBER M ON R.MEMBER_ID = M.MEMBER_ID ");
+        query.append("JOIN DOCTOR D ON R.DOCTOR_ID = D.DOCTOR_ID ");
+        query.append("JOIN DEPARTMENT dept ON D.DEPT_ID = dept.DEPT_ID "); // 추가
         query.append("WHERE R.RESERVATION_ID = ? ");
 
         jdbcUtil.setSqlAndParameters(query.toString(), new Object[] { reservationId });
@@ -56,7 +55,8 @@ public class ReservationDAO {
 
     // 예약 상태 변경 (RESERVED 상태인 예약만 변경, 변경된 행 수 반환)
     public int updateStatus(Long reservationId, ReservationStatus status) throws SQLException {
-        StringBuffer query = new StringBuffer();
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("UPDATE RESERVATION ");
         query.append("SET STATUS = ? ");
         query.append("WHERE RESERVATION_ID = ? AND STATUS = 'R' ");
@@ -81,38 +81,47 @@ public class ReservationDAO {
 
     // 관리자 예약 목록 조회 (null이 아닌 조건만 적용, 결과가 없으면 빈 리스트 반환)
     // 목록용 조회라 createdAt, canceledAt은 채우지 않음
-    public List<Reservation> search(Date date, Long doctorId, ReservationStatus status) throws SQLException{
+    public List<Reservation> search(Date date, Long doctorId, ReservationStatus status) throws SQLException {
         List<Reservation> reservationList = new ArrayList<Reservation>();
         List<Object> params = new ArrayList<Object>();
+
+        JDBCUtil jdbcUtil = new JDBCUtil();
 
         StringBuffer query = new StringBuffer();
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
         query.append("       M.MEMBER_ID, M.NAME AS MEMBER_NAME, ");
-        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME ");
+        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME, ");
+        query.append("       dept.DEPT_NAME AS DEPARTMENT_NAME "); // 추가
+
         query.append("FROM RESERVATION R ");
         query.append("JOIN MEMBER M ON R.MEMBER_ID = M.MEMBER_ID ");
         query.append("JOIN DOCTOR D ON R.DOCTOR_ID = D.DOCTOR_ID ");
-        query.append("WHERE 1 = 1 ");   // 뒤의 조건을 항상 AND로 이어 붙이기 위한 조건
+        query.append("JOIN DEPARTMENT dept ON D.DEPT_ID = dept.DEPT_ID "); // 추가
+        query.append("WHERE 1 = 1 ");
 
         if (date != null) {
             query.append("AND R.RESERVATION_DATE >= ? AND R.RESERVATION_DATE < ? ");
             params.add(toDayStart(date, 0));
             params.add(toDayStart(date, 1));
         }
+
         if (doctorId != null) {
             query.append("AND R.DOCTOR_ID = ? ");
             params.add(doctorId);
         }
+
         if (status != null) {
             query.append("AND R.STATUS = ? ");
             params.add(status.getCode());
         }
+
         query.append("ORDER BY R.RESERVATION_DATE, R.RESERVATION_ID ");
 
         jdbcUtil.setSqlAndParameters(query.toString(), params.toArray());
 
         try {
             ResultSet rs = jdbcUtil.executeQuery();
+
             if (rs == null) {
                 throw new SQLException("예약 목록 조회 실패");
             }
@@ -120,18 +129,20 @@ public class ReservationDAO {
             while (rs.next()) {
                 reservationList.add(toReservation(rs));
             }
+
             return reservationList;
-     
+
         } finally {
             jdbcUtil.close();
         }
-
     }
 
     // TODO: 예약이 있는 날짜의 휴진 등록 정책이 정해지면 사용 여부 확정 (FR-34)
     // 해당 날짜에 처리되지 않은 예약이 있는지 확인
     public boolean existsReservedByDoctorIdAndDate(Long doctorId, Date date) throws SQLException{
-        StringBuffer query = new StringBuffer();
+        
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("SELECT COUNT(*) AS CNT ");
         query.append("FROM RESERVATION ");
         query.append("WHERE DOCTOR_ID = ? ");
@@ -156,7 +167,8 @@ public class ReservationDAO {
     // existsActiveReservation(): 특정 의사의 특정 시간에 예약이 존재하는지 확인 -> 중복 확인
     public boolean existsActiveReservation(Long doctorId, Date reservationDate) throws SQLException {
 
-        StringBuffer query = new StringBuffer();
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
 
         query.append("SELECT COUNT(*) AS CNT ");
         query.append("FROM RESERVATION ");
@@ -190,7 +202,9 @@ public class ReservationDAO {
     
     // create(): 예약 등록
     public int create(Reservation reservation) throws SQLException {
-        StringBuffer query = new StringBuffer();
+        
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("INSERT INTO RESERVATION ");
         query.append("(RESERVATION_ID, MEMBER_ID, DOCTOR_ID, RESERVATION_DATE, STATUS) ");
         query.append("VALUES (SEQ_RESERVATION.NEXTVAL, ?, ?, ?, ?) ");
@@ -225,6 +239,7 @@ public class ReservationDAO {
     public List<Reservation> findByMemberId(Long memberId) throws SQLException {
         List<Reservation> reservationList = new ArrayList<Reservation>();
 
+        JDBCUtil jdbcUtil = new JDBCUtil();
         StringBuffer query = new StringBuffer();
 
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
@@ -267,6 +282,7 @@ public class ReservationDAO {
     public List<Reservation> findUpcomingByMemberId(Long memberId) throws SQLException {
         List<Reservation> reservationList = new ArrayList<Reservation>();
 
+        JDBCUtil jdbcUtil = new JDBCUtil();
         StringBuffer query = new StringBuffer();
 
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
@@ -311,6 +327,7 @@ public class ReservationDAO {
     public List<Reservation> findRecentByMemberId(Long memberId) throws SQLException {
         List<Reservation> reservationList = new ArrayList<Reservation>();
 
+        JDBCUtil jdbcUtil = new JDBCUtil();
         StringBuffer query = new StringBuffer();
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
         query.append("       R.CREATED_AT, R.CANCELED_AT, ");
@@ -351,7 +368,9 @@ public class ReservationDAO {
     
     //update(): 예약 일시 변경 (진료 예정 시각 24시간 전까지만 변경 가능) -> 요구사항 명세서 FR-24
     public int update(Reservation reservation) throws SQLException {
-        StringBuffer query = new StringBuffer();
+        
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("UPDATE RESERVATION R ");
         query.append("SET RESERVATION_DATE = ? ");
         query.append("WHERE R.RESERVATION_ID = ? ");
@@ -408,7 +427,9 @@ public class ReservationDAO {
     
     // cancel(): 예약 취소 (진료 예정 시각 24시간 전까지만 취소 가능) -> FR-25, FR-26
     public int cancel(Long reservationId) throws SQLException {
-        StringBuffer query = new StringBuffer();
+        
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("UPDATE RESERVATION ");
         query.append("SET STATUS = 'X', CANCELED_AT = SYSDATE ");
         //status를 X로 변경하면, existsActiveReservation()에서 X를 중복 검사에서 제외함. (취소 후 재예약이 가능) 
@@ -439,7 +460,9 @@ public class ReservationDAO {
     
     // existsUpcomingByMemberId(): 회원에게 예정된 예약이 있는지 확인함
     public boolean existsUpcomingByMemberId(Long memberId) throws SQLException {
-        StringBuffer query = new StringBuffer();
+        
+        JDBCUtil jdbcUtil = new JDBCUtil();
+    	StringBuffer query = new StringBuffer();
         query.append("SELECT COUNT(*) AS CNT ");
         query.append("FROM RESERVATION ");
         query.append("WHERE MEMBER_ID = ? ");
