@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import hospital.model.domain.Reservation;
 import hospital.model.domain.ReservationStatus;
@@ -16,11 +17,14 @@ import hospital.model.manager.ReservationManager;
 import hospital.model.domain.ReservationFormData;
 import hospital.model.domain.GeneralMember;
 import hospital.model.domain.Doctor;
+import hospital.model.manager.DoctorManager;
+import hospital.model.domain.Department;
 
 @WebServlet("/reservation/*")
 public class ReservationController extends HttpServlet {
     //private static final long serialVersionUID = 1L; (추후 필요시 추가)
     private ReservationManager reservationManager;
+    private DoctorManager doctorManager = DoctorManager.getInstance();
 
     @Override
     public void init() throws ServletException {
@@ -35,15 +39,6 @@ public class ReservationController extends HttpServlet {
         String action = request.getParameter("action");
 
         try {
-        	//해당 부분에 View 테스트용 코드 들어감(하단 예시)
-        	
-    		/*if ("testView".equals(action)) {
-        		request.getRequestDispatcher(
-            	"/WEB-INF/views/reservation/ReservationList.jsp"
-        	).forward(request, response);
-        	return;
-    		}
-    		*/
         	
             if ("showReservationForm".equals(action)) {
                 showReservationForm(request, response);
@@ -90,9 +85,26 @@ public class ReservationController extends HttpServlet {
     }
 
     // 1. 예약 등록 화면
+ // 1. 예약 등록 화면
     private void showReservationForm(HttpServletRequest request,
                                      HttpServletResponse response)
-            throws ServletException, IOException {
+            throws ServletException, IOException, SQLException {
+
+        // 전체 진료과 목록 조회
+        List<Department> departments = doctorManager.findDepartmentList();
+
+        // 첫 번째 진료과를 기본 선택
+        Long deptId = departments.isEmpty()
+                ? null
+                : departments.get(0).getDeptId();
+
+        // 선택된 진료과의 의사 목록 조회
+        List<Doctor> doctors = doctorManager.findDoctorList(deptId);
+
+        // JSP에 조회 결과 전달
+        request.setAttribute("departments", departments);
+        request.setAttribute("doctors", doctors);
+        request.setAttribute("selectedDeptId", deptId);
 
         request.getRequestDispatcher(
                 "/WEB-INF/views/reservation/ReservationForm.jsp"
@@ -103,12 +115,27 @@ public class ReservationController extends HttpServlet {
     private void createReservation(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException, SQLException {
     	
-        Long memberId = (Long) request.getSession().getAttribute("memberId");
+    	HttpSession session = request.getSession(false);
+    	// 로그인 연동 전 임시 테스트용: testuser의 MEMBER_ID
+    	Long memberId = 1L;
         Long doctorId = parseIdParameter(request, response, "doctorId");
 
         if (doctorId == null) {
             return;
         }
+    	/*
+    	if (session == null || session.getAttribute("memberId") == null) {
+    	    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "로그인이 필요합니다.");
+    	    return;
+    	}
+
+    	Long memberId = (Long) session.getAttribute("memberId");
+    	
+    	if (memberId == null) {
+    	    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "로그인이 필요합니다.");
+    	    return;
+    	}
+        */
 
         java.util.Date reservationDate =
                 parseReservationDate(request.getParameter("reservationDate"), response);
@@ -153,12 +180,12 @@ public class ReservationController extends HttpServlet {
     }
 
     // 3. 예약 목록
-
     private void listReservations(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException, SQLException {
 
-        Long memberId = (Long) request.getSession().getAttribute("memberId");
-
+        //Long memberId = (Long) request.getSession().getAttribute("memberId");
+    	// 로그인 연동 전 임시 테스트용 회원 ID
+    	Long memberId = 1L;
         // 회원 예약 내역 조회
         List<Reservation> reservationList =
                 reservationManager.findReservationsByMemberId(memberId);
@@ -368,7 +395,6 @@ public class ReservationController extends HttpServlet {
         // 숫자 변환 검사
         try {
             Long id = Long.parseLong(value.trim());
-
             if (id <= 0) {
                 response.sendError(
                         HttpServletResponse.SC_BAD_REQUEST,

@@ -52,7 +52,6 @@ public class ReservationDAO {
         } finally {
             jdbcUtil.close();
         }
-
     }
 
     // 예약 상태 변경 (RESERVED 상태인 예약만 변경, 변경된 행 수 반환)
@@ -227,13 +226,16 @@ public class ReservationDAO {
         List<Reservation> reservationList = new ArrayList<Reservation>();
 
         StringBuffer query = new StringBuffer();
+
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
         query.append("       R.CREATED_AT, R.CANCELED_AT, ");
         query.append("       M.MEMBER_ID, M.NAME AS MEMBER_NAME, ");
-        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME ");
+        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME, ");
+        query.append("       dept.DEPT_NAME AS DEPARTMENT_NAME ");
         query.append("FROM RESERVATION R ");
         query.append("JOIN MEMBER M ON R.MEMBER_ID = M.MEMBER_ID ");
         query.append("JOIN DOCTOR D ON R.DOCTOR_ID = D.DOCTOR_ID ");
+        query.append("JOIN DEPARTMENT dept ON D.DEPT_ID = dept.DEPT_ID ");
         query.append("WHERE R.MEMBER_ID = ? ");
         query.append("ORDER BY R.RESERVATION_DATE DESC ");
 
@@ -266,13 +268,16 @@ public class ReservationDAO {
         List<Reservation> reservationList = new ArrayList<Reservation>();
 
         StringBuffer query = new StringBuffer();
+
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
         query.append("       R.CREATED_AT, R.CANCELED_AT, ");
         query.append("       M.MEMBER_ID, M.NAME AS MEMBER_NAME, ");
-        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME ");
+        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME, ");
+        query.append("       dept.DEPT_NAME AS DEPARTMENT_NAME ");
         query.append("FROM RESERVATION R ");
         query.append("JOIN MEMBER M ON R.MEMBER_ID = M.MEMBER_ID ");
         query.append("JOIN DOCTOR D ON R.DOCTOR_ID = D.DOCTOR_ID ");
+        query.append("JOIN DEPARTMENT dept ON D.DEPT_ID = dept.DEPT_ID ");
         query.append("WHERE R.MEMBER_ID = ? ");
         query.append("AND R.RESERVATION_DATE >= SYSDATE ");
         query.append("AND R.STATUS = 'R' ");
@@ -310,10 +315,12 @@ public class ReservationDAO {
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
         query.append("       R.CREATED_AT, R.CANCELED_AT, ");
         query.append("       M.MEMBER_ID, M.NAME AS MEMBER_NAME, ");
-        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME ");
+        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME, ");
+        query.append("       dept.DEPT_NAME AS DEPARTMENT_NAME ");
         query.append("FROM RESERVATION R ");
         query.append("JOIN MEMBER M ON R.MEMBER_ID = M.MEMBER_ID ");
         query.append("JOIN DOCTOR D ON R.DOCTOR_ID = D.DOCTOR_ID ");
+        query.append("JOIN DEPARTMENT dept ON D.DEPT_ID = dept.DEPT_ID ");
         query.append("WHERE R.MEMBER_ID = ? ");
         query.append("AND R.RESERVATION_DATE < SYSDATE ");
         query.append("ORDER BY R.RESERVATION_DATE DESC ");
@@ -469,6 +476,7 @@ public class ReservationDAO {
         Doctor doctor = new Doctor();
         doctor.setDoctorId(rs.getLong("DOCTOR_ID"));
         doctor.setName(rs.getString("DOCTOR_NAME"));
+        doctor.setDepartmentName(rs.getString("DEPARTMENT_NAME")); // 추가
 
         Reservation reservation = new Reservation();
         reservation.setReservationId(rs.getLong("RESERVATION_ID"));

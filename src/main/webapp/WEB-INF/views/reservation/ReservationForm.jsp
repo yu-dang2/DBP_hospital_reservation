@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -23,20 +23,23 @@
 							<span>진료과</span>
 							<div>
 								<select id="departmentId" name="departmentId">
-									<option value="1" selected>신경과</option>
-									<option value="2">내과</option>
-									<option value="3">정형외과</option>
+									<c:forEach var="department" items="${departments}">
+										<option value="${department.deptId}"
+											${department.deptId == selectedDeptId ? 'selected' : ''}>
+											${department.deptName}</option>
+									</c:forEach>
 								</select>
 							</div>
 						</div>
+
 
 						<div class="kv">
 							<span>의사</span>
 							<div>
 								<select id="doctorId" name="doctorId">
-									<option value="101" selected>김OO 교수</option>
-									<option value="102">이OO 교수</option>
-									<option value="103">박OO 교수</option>
+									<c:forEach var="doctor" items="${doctors}">
+										<option value="${doctor.doctorId}">${doctor.name}</option>
+									</c:forEach>
 								</select>
 							</div>
 						</div>
@@ -293,7 +296,11 @@
             body: formData
         })
         .then(async response => {
-            const result = await response.json();
+        	const text = await response.text();
+        	console.log("응답 상태:", response.status);
+        	console.log("서버 응답:", text);
+
+        	const result = JSON.parse(text);
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || "예약에 실패했습니다.");
