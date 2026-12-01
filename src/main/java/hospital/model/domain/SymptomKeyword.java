@@ -9,7 +9,7 @@ public class SymptomKeyword {
 
     private Long keywordId;
     private String keyword;
-    private int weight;
+    private double weight;           // 진료과와의 관련도 (0 초과 1 이하)
     private Long deptId;
 
     // 주요 메서드: 증상 문장에 키워드가 포함되어 있는지 
