@@ -1,0 +1,156 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+
+<jsp:include page="/WEB-INF/views/common/head.jsp">
+	<jsp:param name="title" value="예약 내역" />
+</jsp:include>
+
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/resources/css/style.css">
+</head>
+<body>
+
+	<jsp:include page="/WEB-INF/views/common/header.jsp" />
+
+	<main class="page">
+		<div class="container-fluid">
+			<div class="row g-4">
+				<!-- 왼쪽 메뉴 -->
+				<aside class="col-lg-3">
+					<div class="card-w side-nav">
+						<div class="label">마이페이지</div>
+
+						<a href="${pageContext.request.contextPath}/members/me"> 마이페이지
+							홈 </a> <a
+							href="${pageContext.request.contextPath}/reservation?action=listReservations"
+							class="active"> 예약 내역 </a> <a href="#">진료 기록</a> <a
+							href="${pageContext.request.contextPath}/members/me/edit">
+							회원정보 수정 </a> <a
+							href="${pageContext.request.contextPath}/members/me/withdraw"
+							class="danger"> 회원 탈퇴 </a>
+					</div>
+				</aside>
+
+				<!-- 예약 내역 -->
+				<section class="col-lg-9">
+					<h1 class="mb-4">예약 내역</h1>
+
+					<div class="row g-4">
+
+						<!-- 예약 목록 -->
+						<div class="col-xl-8">
+							<div class="card-w flush">
+								<div class="tabs-w">
+									<button type="button" class="active" data-filter="all">전체</button>
+									<button type="button" data-filter="RESERVED">예약완료</button>
+									<button type="button" data-filter="COMPLETED">진료완료</button>
+									<button type="button" data-filter="CANCELED">취소</button>
+								</div>
+
+								<div class="table-responsive">
+									<table class="table table-w">
+										<thead>
+											<tr>
+												<th>진료 일시</th>
+												<th>진료과 · 의사</th>
+												<th>상태</th>
+												<th>관리</th>
+											</tr>
+										</thead>
+										<tbody id="reservationTbody">
+											<c:choose>
+												<c:when test="${empty reservationList}">
+													<tr data-status="${reservation.status.code}">
+												</c:when>
+
+												<c:otherwise>
+													<c:forEach var="reservation" items="${reservationList}">
+														<tr data-status="${reservation.status}">
+															<td><fmt:formatDate
+																	value="${reservation.reservationDate}"
+																	pattern="yyyy.MM.dd HH:mm" /></td>
+															<td>${reservation.doctor.departmentName} ·
+																${reservation.doctor.name}</td>
+															<td><span class="status"> <c:choose>
+																		<c:when test="${reservation.status == 'RESERVED'}">예약완료</c:when>
+																		<c:when test="${reservation.status == 'COMPLETED'}">진료완료</c:when>
+																		<c:when test="${reservation.status == 'CANCELED'}">취소</c:when>
+																		<c:when test="${reservation.status == 'NOSHOW'}">노쇼</c:when>
+																		<c:otherwise>알 수 없음</c:otherwise>
+																	</c:choose>
+															</span></td>
+															<td>
+																<!-- 변경·취소는 나중에 연결 -->
+															</td>
+														</tr>
+													</c:forEach>
+												</c:otherwise>
+											</c:choose>
+										</tbody>
+									</table>
+								</div>
+
+							</div>
+						</div>
+
+						<!-- 선택한 예약 상세 -->
+						<aside class="col-xl-4">
+							<div class="card-w">
+								<h2 class="mb-3">예약 상세</h2>
+
+								<div class="kv">
+									<span>예약번호</span> <span>[예약번호]</span>
+								</div>
+								<div class="kv">
+									<span>일시</span> <span>9월 22일(화) 14:30</span>
+								</div>
+								<div class="kv">
+									<span>진료과·의사</span> <span>신경과 · 김OO</span>
+								</div>
+								<div class="kv">
+									<span>예약한 날</span> <span>9월 20일(일)</span>
+								</div>
+
+								<div class="d-flex gap-2 mt-3">
+									<button type="button" class="btn btn-line flex-fill">일시
+										변경</button>
+									<button type="button" class="btn btn-danger-line flex-fill">예약
+										취소</button>
+								</div>
+
+								<p class="small-note mt-3">변경·취소는 진료 24시간 전까지 가능해요.</p>
+							</div>
+						</aside>
+
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+	<script>
+const tbody = document.getElementById("reservationTbody");
+const filterButtons = document.querySelectorAll(".tabs-w button");
+
+filterButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        filterButtons.forEach(tab => tab.classList.remove("active"));
+        button.classList.add("active");
+
+        const filter = button.dataset.filter;
+
+        tbody.querySelectorAll("tr").forEach(row => {
+            row.style.display =
+                filter === "all" || row.dataset.status === filter
+                    ? ""
+                    : "none";
+        });
+    });
+});
+</script>
+</body>
+</html>
