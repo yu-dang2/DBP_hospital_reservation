@@ -1,6 +1,8 @@
 package hospital.controller;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -160,7 +162,14 @@ public class AdminReservationController extends HttpServlet {
     	
     	try {
     		reservationManager.changeStatus(reservationId, status);
-    		response.sendRedirect(request.getContextPath() + "/admin/reservation/?action=listReservations");
+    		StringBuilder url = new StringBuilder(request.getContextPath()+"/admin/reservation?action=listReservations");
+    		for(String name : new String[] {"searchDate", "searchDoctorId", "searchStatus"}) {
+    			String value= request.getParameter(name);
+    			if(value != null && !value.trim().isEmpty()) {
+    				url.append("&").append(name).append("=").append(URLEncoder.encode(value, StandardCharsets.UTF_8));
+    			}
+       		}
+    		response.sendRedirect(url.toString());
     	}catch(InvalidStatusChangeException ex) {
     		request.setAttribute("errorMessage", ex.getMessage());
     		listReservations(request, response);

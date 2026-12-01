@@ -47,9 +47,10 @@
 					<div>
 						<label for="searchDoctorId" class="form-label small">의사</label>
 						<select id="searchDoctorId" name="searchDoctorId" class="form-select" style="width: 180px">
-							<option value="${d.doctorId}" ${param.searchDoctorId eq d.doctorId.toString() ? 'selected' : '' }>전체</option>
+							<option value="">전체</option>
 							<c:forEach var="d" items="${doctorList}">
-								<option value="${d.doctorId}"><c:out value="${d.departmentName}·${d.name }"/></option>
+								<option value="${d.doctorId}" ${param.searchDoctorId eq d.doctorId.toString() ? 'selected' : '' }>
+								<c:out value="${d.departmentName}·${d.name }"/></option>
 							</c:forEach>
 						</select>
 					</div>
