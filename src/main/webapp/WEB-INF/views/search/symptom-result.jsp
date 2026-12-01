@@ -46,8 +46,9 @@
                 <div class="flex-grow-1" style="min-width:240px">
                   <div class="d-flex align-items-center gap-3 mb-2">
                     <%-- 점수 막대: 1위 점수를 100%로 놓고 비교 --%>
-                    <div class="score-bar" role="img" aria-label="유사도 점수 ${rec.score}점"><span style="width:<fmt:formatNumber value='${rec.score * 100 / recommendList[0].score}' maxFractionDigits='0' groupingUsed='false' />%"></span></div>
-                    <span class="fw-semibold small text-nowrap">${rec.score}점</span>
+                    <fmt:formatNumber var="scoreText" value="${rec.score}" minFractionDigits="2" maxFractionDigits="2" />
+                    <div class="score-bar" role="img" aria-label="유사도 점수 ${scoreText}점"><span style="width:<fmt:formatNumber value='${rec.score * 100 / recommendList[0].score}' maxFractionDigits='0' groupingUsed='false' />%"></span></div>
+                    <span class="fw-semibold small text-nowrap">${scoreText}점</span>
                   </div>
                   <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="small-note">일치 증상</span>
