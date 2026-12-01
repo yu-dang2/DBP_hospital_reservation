@@ -42,7 +42,7 @@
 					<input type="hidden" name="action" value="listReservations">
 					<div>
 						<label for="searchDate" class="form-label small">날짜</label>
-						<input id="searchDate" name="searchDate" type="date" class="form-control" value="<c:out value='${param.searchDate}'/ >">
+						<input id="searchDate" name="searchDate" type="date" class="form-control" value="<c:out value='${param.searchDate}'/>" >
 					</div>
 					<div>
 						<label for="searchDoctorId" class="form-label small">의사</label>
