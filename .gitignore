@@ -4,3 +4,4 @@ dbinfo.properties
 # 빌드 결과물
 build/
 bin/
+src/main/java/api.properties
