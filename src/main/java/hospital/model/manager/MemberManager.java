@@ -25,6 +25,7 @@ public class MemberManager {
     private static final int ORACLE_UNIQUE_VIOLATION = 1; 
 
     private final MemberDAO memberDAO = new MemberDAO();
+    private final ReservationDAO reservationDAO = new ReservationDAO();
 
     // 아이디 등록 확인 및 사용 가능 여부 확인
     public boolean isUserIdAvailable(String userId) throws SQLException {
@@ -149,8 +150,6 @@ private ReservationSummary toSummary(Reservation reservation) {
     // 예정된 예약이 없을 경우만 탈퇴로 변경
     public MemberOperationResult withdraw(Long memberId, String password) throws SQLException {
 
-        MemberDAO memberDAO = new MemberDAO();
-
         Member member = memberDAO.findById(memberId);
         if (member == null || !member.isActive()) {
         return MemberOperationResult.fail("회원 정보를 찾을 수 없습니다.");
@@ -158,15 +157,13 @@ private ReservationSummary toSummary(Reservation reservation) {
         if (!isBlank(password) && !matches(password, member.getPassword())) {
         return MemberOperationResult.fail("비밀번호가 일치하지 않습니다.");
         }
-        int code = memberDAO.withdrawIfNoUpcoming(memberId);
-        switch (code) {
-        case MemberDAO.WITHDRAW_OK:
-            return MemberOperationResult.ok("회원 탈퇴가 완료되었습니다.");
-        case MemberDAO.WITHDRAW_HAS_UPCOMING:
-            return MemberOperationResult.fail("예정된 진료 예약이 있어 탈퇴할 수 없습니다. 예약을 먼저 취소해 주세요.");
-        default:
-            return MemberOperationResult.fail("회원 탈퇴 처리에 실패했습니다.");
+        if (reservationDAO.existsUpcomingByMemberId(memberId)) {
+        return MemberOperationResult.fail("예정된 진료 예약이 있어 탈퇴할 수 없습니다. 예약을 먼저 취소해 주세요.");
+         }
+        if (memberDAO.markWithdrawn(memberId) != 1) {
+        return MemberOperationResult.fail("회원 탈퇴 처리에 실패했습니다.");
         }
+         return MemberOperationResult.ok("회원 탈퇴가 완료되었습니다.");
     }
 
     // 가입시 입력한 값 검사
