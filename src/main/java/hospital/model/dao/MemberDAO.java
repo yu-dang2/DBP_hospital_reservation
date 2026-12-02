@@ -185,7 +185,7 @@ public class MemberDAO {
         // 2. 예정 예약 확인: 예약 상태가 RESERVED이고 예약일이 오늘 이후인 경우 탈퇴 불가
         jdbcUtil.setSqlAndParameters(
                 "SELECT COUNT(*) AS CNT FROM RESERVATION "
-              + "WHERE MEMBER_ID = ? AND STATUS = 'RESERVED' AND RESERVATION_DATE >= SYSDATE",
+              + "WHERE MEMBER_ID = ? AND STATUS = 'R' AND RESERVATION_DATE >= SYSDATE",
                 new Object[] { memberId });
         rs = jdbcUtil.executeQuery();
         if (rs == null) {
