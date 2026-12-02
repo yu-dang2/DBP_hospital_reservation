@@ -92,7 +92,7 @@ public class MemberManager {
         return null;
     }
 
-    ReservationDAO reservationDAO = new ReservationDAO();
+
     MedicalRecordDAO medicalRecordDAO = new MedicalRecordDAO();
 
     List<ReservationSummary> recentReservations = new ArrayList<>();
