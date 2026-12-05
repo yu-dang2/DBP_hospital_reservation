@@ -74,16 +74,23 @@
 														<fmt:formatDate value="${reservation.reservationDate}"
 															pattern="yyyy.MM.dd HH:mm" var="formattedDate" />
 
+														<fmt:formatDate value="${reservation.reservationDate}"
+															pattern="yyyy.MM.dd HH:mm" var="formattedDate" />
+
+														<fmt:formatDate value="${reservation.createdAt}"
+															pattern="M월 d일(EEE)" var="createdDate" />
+
 														<tr class="reservation-row"
 															data-reservation-id="${reservation.reservationId}"
 															data-reservation-date="${formattedDate}"
-															data-department="${reservation.doctor.departmentName}"
-															data-doctor="${reservation.doctor.name}"
+															data-created-at="${createdDate}"
+															data-department="<c:out value='${reservation.doctor.departmentName}'/>"
+															data-doctor="<c:out value='${reservation.doctor.name}'/>"
 															data-status="${reservation.status}">
 
 															<td>${formattedDate}</td>
 
-															<td>${reservation.doctor.departmentName} ·
+															<td>${reservation.doctor.departmentName}·
 																${reservation.doctor.name}</td>
 
 															<td><span class="status"> <c:choose>
@@ -126,6 +133,10 @@
 
 								<div class="kv">
 									<span>진료과·의사</span> <span id="detailDoctor">-</span>
+								</div>
+
+								<div class="kv">
+									<span>예약한 날</span> <span id="detailCreatedAt">-</span>
 								</div>
 
 								<div class="kv">
@@ -192,7 +203,10 @@ reservationRows.forEach(row => {
 
         document.getElementById("detailDoctor").textContent =
             row.dataset.department + " · " + row.dataset.doctor;
-
+		
+        document.getElementById("detailCreatedAt").textContent =
+            row.dataset.createdAt;
+        
         const statusNames = {
             RESERVED: "예약완료",
             COMPLETED: "진료완료",
