@@ -23,6 +23,7 @@
           <div class="label">마이페이지</div>
           <a href="${ctx}/members/me" class="${mode == 'view' ? 'active' : ''}">내 정보</a>
           <a href="${ctx}/members/me/edit" class="${mode == 'edit' ? 'active' : ''}">정보 수정</a>
+          <a href="${ctx}/reservation?action=listReservations">예약내역</a>
           <a href="${ctx}/members/me/withdraw" class="danger ${mode == 'withdraw' ? 'active' : ''}">회원 탈퇴</a>
         </nav>
       </aside>
