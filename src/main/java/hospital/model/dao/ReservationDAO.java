@@ -137,8 +137,7 @@ public class ReservationDAO {
         }
     }
 
-    // TODO: 예약이 있는 날짜의 휴진 등록 정책이 정해지면 사용 여부 확정 (FR-34)
-    // 해당 날짜에 처리되지 않은 예약이 있는지 확인
+    // 휴진 등록 전 확인용
     public boolean existsReservedByDoctorIdAndDate(Long doctorId, Date date) throws SQLException{
         
         JDBCUtil jdbcUtil = new JDBCUtil();
