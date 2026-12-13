@@ -52,7 +52,7 @@
 				<label for="month" class="form-label small">월</label>
 				<input id="month" name="month" type="number">
 				
-				<button type="submit" class="btn btn-outline-primary">공휴일 찾기</button>
+				<button type="submit" class="btn btn-outline-primary">공휴일 등록</button>
 			</form>
 
 			<c:if test="${not empty errorMessage}">
@@ -60,14 +60,20 @@
 					<c:out value="${errorMessage}" />
 				</div>
 			</c:if>
-			<c:if test="${not empty param.synced }">
-				<div class="alert alert-success" role="alert">
-				<c:out value="${param.synced}"/>건이 있습니다.
-				</div>
+			<c:if test="${not empty param.synced}">
+	    		<c:choose>
+	        		<c:when test="${param.synced > 0}">
+	            		<div class="alert alert-success" role="alert">
+	                		새로 등록된 휴진 <c:out value="${param.synced}"/>개를 추가했습니다.
+	            		</div>
+	        		</c:when>
+	        	<c:otherwise>
+	            	<div class="alert alert-info" role="alert">새로 추가된 휴진이 없어요. 이미 있는 휴진입니다.</div>
+        			</c:otherwise>
+    			</c:choose>
 			</c:if>
 			<c:if test="${empty doctor}">
-				<div class="card-w dashed text-center text-muted-w py-5">의사를
-					선택하면 진료 시간과 휴진일을 관리할 수 있어요.</div>
+				<div class="card-w dashed text-center text-muted-w py-5">의사를 먼저 조회해세요</div>
 			</c:if>
 
 			<c:if test="${not empty doctor }">
