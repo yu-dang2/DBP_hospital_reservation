@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -22,13 +23,14 @@ import hospital.model.domain.DoctorOff;
 import hospital.model.domain.OffSource;
 
 public class HolidayApiClient {
-	private static final String URL = "http://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo";
+	private static final String URL = "https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo";
 
 	public List<DoctorOff> fetchHolidays(int year, int month) throws Exception {
 		String xml = requestXml(year, month);
 
-		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-				.parse(new InputSource(new StringReader(xml)));
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		Document doc = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+		factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 
 		String resultCode = getText(doc.getDocumentElement(), "resultCode");
 		if (!"00".equals(resultCode)) {
@@ -69,11 +71,11 @@ public class HolidayApiClient {
 		String url = URL + "?serviceKey=" + key + "&solYear=" + year + "&solMonth=" + String.format("%02d", month)
 				+ "&numOfRows=50";
 
-		HttpClient client = HttpClient.newHttpClient();
-		HttpRequest request = HttpRequest.newBuilder(URI.create(url)).GET().build();
+		HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+		HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(5)).GET().build();
 		HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-		System.out.println("상태 코드 : " + response.statusCode());
+		
+		//System.out.println("상태 코드 : " + response.statusCode());
 		return (response.body());
 	}
 
