@@ -56,6 +56,30 @@ public class ReservationManager {
 		return reservationDAO.existsActiveReservation(doctorId, reservationDate);
 
 	}
+	
+	// 특정 의사의 특정 날짜에 이미 예약된 시간 목록 조회
+	public List<String> findReservedTimes(Long doctorId, Date date)
+	        throws SQLException {
+
+	    if (doctorId == null || date == null) {
+	        return new java.util.ArrayList<String>();
+	    }
+
+	    return reservationDAO.findReservedTimes(doctorId, date);
+	}
+	
+	// 예약 변경 시 본인의 예약을 제외한 예약 시간 조회
+	public List<String> findReservedTimes(
+	        Long doctorId, Date date, Long excludeReservationId)
+	        throws SQLException {
+
+	    if (doctorId == null || date == null) {
+	        return new java.util.ArrayList<String>();
+	    }
+
+	    return reservationDAO.findReservedTimes(
+	            doctorId, date, excludeReservationId);
+	}
 
 	// 예약 등록
 	public int createReservation(Reservation reservation) throws SQLException {

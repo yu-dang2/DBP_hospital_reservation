@@ -200,6 +200,64 @@ public class ReservationDAO {
         }
     }
     
+
+ // 특정 의사의 특정 날짜에 이미 예약된 시간 목록 조회
+ public List<String> findReservedTimes(Long doctorId, Date date)
+         throws SQLException {
+
+     return findReservedTimes(doctorId, date, null);
+ }
+
+	// 예약 변경 시 본인의 기존 예약은 조회 대상에서 제외
+	public List<String> findReservedTimes(Long doctorId, Date date, Long excludeReservationId) throws SQLException {
+
+		List<String> reservedTimes = new ArrayList<String>();
+
+		JDBCUtil jdbcUtil = new JDBCUtil();
+		StringBuffer query = new StringBuffer();
+
+		query.append("SELECT TO_CHAR(RESERVATION_DATE, 'HH24:MI') AS RESERVED_TIME ");
+		query.append("FROM RESERVATION ");
+		query.append("WHERE DOCTOR_ID = ? ");
+		query.append("AND RESERVATION_DATE >= ? ");
+		query.append("AND RESERVATION_DATE < ? ");
+		query.append("AND STATUS <> 'X' ");
+
+		if (excludeReservationId != null) {
+			query.append("AND RESERVATION_ID <> ? ");
+		}
+
+		query.append("ORDER BY RESERVATION_DATE ");
+
+		Object[] params;
+
+		if (excludeReservationId != null) {
+			params = new Object[] { doctorId, toDayStart(date, 0), toDayStart(date, 1), excludeReservationId };
+		} else {
+			params = new Object[] { doctorId, toDayStart(date, 0), toDayStart(date, 1) };
+		}
+
+		jdbcUtil.setSqlAndParameters(query.toString(), params);
+
+		try {
+			ResultSet rs = jdbcUtil.executeQuery();
+
+			if (rs == null) {
+				throw new SQLException("예약된 시간 조회 실패");
+			}
+
+			while (rs.next()) {
+				reservedTimes.add(rs.getString("RESERVED_TIME"));
+			}
+
+			return reservedTimes;
+
+		} finally {
+			jdbcUtil.close();
+		}
+	}
+
+    
     // create(): 예약 등록
     public int create(Reservation reservation) throws SQLException {
         

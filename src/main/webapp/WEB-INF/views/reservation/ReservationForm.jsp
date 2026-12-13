@@ -3,9 +3,20 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<jsp:include page="/WEB-INF/views/common/head.jsp">
-	<jsp:param name="title" value="진료 예약" />
-</jsp:include>
+    <jsp:include page="/WEB-INF/views/common/head.jsp">
+        <jsp:param name="title" value="진료 예약" />
+    </jsp:include>
+
+    <style>
+        .slot.reserved {
+            text-decoration: line-through;
+            color: #999;
+            background-color: #f1f1f1;
+            border-color: #ddd;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    </style>
 </head>
 <body>
 	<%-- 공통 헤더 --%>
@@ -130,38 +141,93 @@
     const monthLabel = document.getElementById("monthLabel");
     const timeSlots = document.getElementById("timeSlots");
     
-    function renderTimeSlots() {
-        // 선택한 날짜의 요일: 0=일요일, 1=월요일, ... 6=토요일
-        const dayOfWeek = new Date(
-            currentYear,
-            currentMonth,
-            selectedDate
-        ).getDay();
 
-        // 화요일(2), 목요일(4)은 오후 진료
-        const isAfternoon = dayOfWeek === 2 || dayOfWeek === 4;
+ // 예약 시간 조회 요청의 순서를 관리
+ let reservedTimeRequest = 0;
 
-        // 오전 09:00~13:00 / 오후 13:30~17:30
-        // 종료 시각은 슬롯 시작 시각에 포함하지 않음
-        const startMinutes = isAfternoon ? 13 * 60 + 30 : 9 * 60;
-        const endMinutes = isAfternoon ? 17 * 60 + 30 : 13 * 60;
+ async function renderTimeSlots() {
 
-        timeSlots.innerHTML = "";
+     const dayOfWeek = new Date(
+         selectedYear,
+         selectedMonth,
+         selectedDate
+     ).getDay();
 
-        for (let minutes = startMinutes; minutes < endMinutes; minutes += 30) {
-            const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
-            const minute = String(minutes % 60).padStart(2, "0");
+     // 화요일, 목요일은 오후 진료
+     const isAfternoon = dayOfWeek === 2 || dayOfWeek === 4;
 
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "slot";
-            button.textContent = hour + ":" + minute;
+     const startMinutes = isAfternoon ? 13 * 60 + 30 : 9 * 60;
+     const endMinutes = isAfternoon ? 17 * 60 + 30 : 13 * 60;
 
-            timeSlots.appendChild(button);
-        }
+     timeSlots.innerHTML = "";
 
-        updateSelectedSchedule();
-    }
+     // 기존에 선택한 시간 초기화
+     const requestId = ++reservedTimeRequest;
+
+     for (let minutes = startMinutes; minutes < endMinutes; minutes += 30) {
+
+         const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+         const minute = String(minutes % 60).padStart(2, "0");
+
+         const button = document.createElement("button");
+
+         button.type = "button";
+         button.className = "slot";
+         button.textContent = hour + ":" + minute;
+
+         timeSlots.appendChild(button);
+     }
+
+     updateSelectedSchedule();
+
+     const doctorId = doctorSelect.value;
+
+     if (!doctorId) {
+         return;
+     }
+
+     // 선택한 날짜를 yyyy-MM-dd 형식으로 변환
+     const year = selectedYear;
+     const month = String(selectedMonth + 1).padStart(2, "0");
+     const day = String(selectedDate).padStart(2, "0");
+
+     const date = year + "-" + month + "-" + day;
+
+     try {
+         const url = contextPath
+             + "/reservation?action=findReservedTimes"
+             + "&doctorId=" + encodeURIComponent(doctorId)
+             + "&date=" + encodeURIComponent(date);
+
+         const response = await fetch(url);
+
+         if (!response.ok) {
+             throw new Error("예약된 시간을 불러오지 못했습니다.");
+         }
+
+         const reservedTimes = await response.json();
+
+         // 조회 도중 날짜나 의사가 바뀌었다면 이전 응답 무시
+         if (requestId !== reservedTimeRequest) {
+             return;
+         }
+
+         // 예약된 시간은 취소선 표시 및 선택 불가
+         timeSlots.querySelectorAll(".slot").forEach(button => {
+
+             if (reservedTimes.includes(button.textContent.trim())) {
+                 button.classList.add("reserved");
+                 button.disabled = true;
+                 button.title = "이미 예약된 시간입니다.";
+             }
+         });
+
+     } catch (error) {
+         console.error("예약 시간 조회 오류:", error);
+         alert(error.message);
+     }
+ }
+
     // 선택한 진료과·의사·날짜·시간을 하단에 표시
     function updateSelectedSchedule() {
         const departmentSelect = document.getElementById("departmentId");
@@ -340,6 +406,8 @@ timeSlots.addEventListener("click", event => {
 
             doctorSelect.disabled = false;
             reserveButton.disabled = false;
+
+            renderTimeSlots();
             updateSelectedSchedule();
 
         } catch (error) {
@@ -348,8 +416,10 @@ timeSlots.addEventListener("click", event => {
             alert(error.message);
         }
     });
-    document.getElementById("doctorId")
-        .addEventListener("change", updateSelectedSchedule);
+    doctorSelect.addEventListener("change", () => {
+        renderTimeSlots();
+        updateSelectedSchedule();
+    });
 
     // 예약하기 버튼 클릭 시 API 전송
     document.getElementById("reserveButton").addEventListener("click", () => {

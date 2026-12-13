@@ -59,7 +59,7 @@
 												<th>진료 일시</th>
 												<th>진료과 · 의사</th>
 												<th>상태</th>
-												<th>관리</th>
+												<%--<th>관리</th>--%>
 											</tr>
 										</thead>
 										<tbody id="reservationTbody">

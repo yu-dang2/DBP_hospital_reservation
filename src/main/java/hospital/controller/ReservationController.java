@@ -51,6 +51,9 @@ public class ReservationController extends HttpServlet {
 
             } else if ("showUpdateForm".equals(action)) {
                 showUpdateForm(request, response);
+                
+            } else if ("findReservedTimes".equals(action)) {
+                findReservedTimes(request, response);
 
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -471,6 +474,95 @@ public class ReservationController extends HttpServlet {
                 .append("\"name\":\"").append(escapeJson(doctor.getName())).append("\"")
                 .append("}");
         }
+        json.append("]");
+
+        response.getWriter().write(json.toString());
+    }
+    
+ // 특정 의사의 특정 날짜에 이미 예약된 시간 조회
+    private void findReservedTimes(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException, SQLException {
+
+        Long doctorId = parseIdParameter(request, response, "doctorId");
+
+        if (doctorId == null) {
+            return;
+        }
+
+        String dateString = request.getParameter("date");
+
+        if (dateString == null || dateString.trim().isEmpty()) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "예약 날짜가 누락되었습니다."
+            );
+            return;
+        }
+
+        java.text.SimpleDateFormat sdf =
+                new java.text.SimpleDateFormat("yyyy-MM-dd");
+
+        sdf.setLenient(false);
+
+        java.util.Date date;
+
+        try {
+            java.text.ParsePosition position =
+                    new java.text.ParsePosition(0);
+
+            date = sdf.parse(dateString.trim(), position);
+
+            if (date == null ||
+                    position.getIndex() != dateString.trim().length()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        Long excludeReservationId = null;
+
+        String reservationIdValue = request.getParameter("reservationId");
+
+        if (reservationIdValue != null && !reservationIdValue.trim().isEmpty()) {
+            try {
+                excludeReservationId = Long.parseLong(reservationIdValue);
+
+                if (excludeReservationId <= 0) {
+                    response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                    return;
+                }
+
+            } catch (NumberFormatException e) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+        }
+
+        List<String> reservedTimes =
+                reservationManager.findReservedTimes(
+                        doctorId, date, excludeReservationId);
+
+        response.setContentType("application/json; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
+
+        StringBuilder json = new StringBuilder("[");
+
+        for (int i = 0; i < reservedTimes.size(); i++) {
+            if (i > 0) {
+                json.append(",");
+            }
+
+            json.append("\"")
+                .append(escapeJson(reservedTimes.get(i)))
+                .append("\"");
+        }
+
         json.append("]");
 
         response.getWriter().write(json.toString());
