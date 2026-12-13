@@ -62,7 +62,7 @@
 			</c:if>
 			<c:if test="${not empty param.synced }">
 				<div class="alert alert-success" role="alert">
-				의사를 먼저 선택해주세요.
+				<c:out value="${param.synced}"/>건이 있습니다.
 				</div>
 			</c:if>
 			<c:if test="${empty doctor}">
