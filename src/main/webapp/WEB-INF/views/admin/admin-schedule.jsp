@@ -31,7 +31,9 @@
 						style="width: 220px">
 						<option value="">의사를 선택해 주세요</option>
 						<c:forEach var="d" items="${doctorList}">
-							<option value="${d.doctorId}" ${doctor.doctorId eq d.doctorId ? 'selected' : ''}><c:out value="${d.departmentName} · ${d.name}"/></option>
+							<option value="${d.doctorId}" ${doctor.doctorId eq d.doctorId ? 'selected' : ''}>
+								<c:out value="${d.departmentName} · ${d.name}"/>
+							</option>
 						</c:forEach>
 					</select>
 				</div>
@@ -39,13 +41,30 @@
 				<p class="small-note pb-2 mb-0">예약 가능 시간은 이 스케줄을 30분 단위로 나눠
 					계산돼요.</p>
 			</form>
+			<form class="d-flex gap-2 align-items-end mb-3"
+				action="${pageContext.request.contextPath}/admin/schedule"
+				method="post">
+				<input type="hidden" name="action" value="syncHolidays">
+				<input type="hidden" name="doctorId" value="${doctor.doctorId}">
+				
+				<label for="year" class="form-label small">연도</label>
+				<input id="year" name="year" type="number" >
+				<label for="month" class="form-label small">월</label>
+				<input id="month" name="month" type="number">
+				
+				<button type="submit" class="btn btn-outline-primary">공휴일 찾기</button>
+			</form>
 
 			<c:if test="${not empty errorMessage}">
 				<div class="alert alert-danger" role="alert">
 					<c:out value="${errorMessage}" />
 				</div>
 			</c:if>
-
+			<c:if test="${not empty param.synced }">
+				<div class="alert alert-success" role="alert">
+				의사를 먼저 선택해주세요.
+				</div>
+			</c:if>
 			<c:if test="${empty doctor}">
 				<div class="card-w dashed text-center text-muted-w py-5">의사를
 					선택하면 진료 시간과 휴진일을 관리할 수 있어요.</div>
@@ -115,13 +134,12 @@
 
 
 								<div>
-									<label for="offDate" class="form-label small">날짜</label> <input
-										id="offDate" name="offDate" type="date" class="form-control"
-										style="width: 150px">
+									<label for="offDate" class="form-label small">날짜</label> 
+									<input id="offDate" name="offDate" type="date" class="form-control" style="width: 150px">
 								</div>
 								<div class="flex-grow-1">
-									<label for="reason" class="form-label small">사유</label> <input
-										id="reason" name="reason" type="text" class="form-control">
+									<label for="reason" class="form-label small">사유</label>
+									<input id="reason" name="reason" type="text" class="form-control">
 								</div>
 								<button type="submit" class="btn btn-outline-primary">추가</button>
 							</form>
@@ -131,8 +149,8 @@
 									<li
 										class="d-flex align-items-center gap-2 py-2 border-top small">
 										<strong style="width: 130px"><fmt:formatDate
-												value="${off.offDate}" pattern="yyyy-MM-dd (E)" /></strong> <span
-										class="flex-grow-1"> <c:out value="${off.reason}" />
+												value="${off.offDate}" pattern="yyyy-MM-dd (E)" /></strong> 
+												<span class="flex-grow-1"> <c:out value="${off.reason}" />
 									</span>
 									<c:choose>
 										<c:when test="${off.source eq 'HOLIDAY_API'}">

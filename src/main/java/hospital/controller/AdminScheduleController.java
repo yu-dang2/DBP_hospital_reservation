@@ -64,6 +64,8 @@ public class AdminScheduleController extends HttpServlet {
 				createOff(request, response);
 			} else if ("deleteOff".equals(action)) {
 				deleteOff(request, response);
+			} else if("syncHolidays".equals(action)) {
+				syncHolidays(request, response);
 			} else {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND);
 			}
@@ -175,7 +177,31 @@ public class AdminScheduleController extends HttpServlet {
 		}
 	}
 	
-	// 4. 휴진 삭제 (POST, action=deleteOff)
+	// 4. 공휴일 등록
+		private void syncHolidays(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException, SQLException {
+			
+			try {
+				int year = Integer.parseInt(request.getParameter("year"));
+				int month = Integer.parseInt(request.getParameter("month"));
+				int rslt = doctorManager.syncHolidayOffs(year, month);
+				String doctorId = request.getParameter("doctorId");
+			
+				if(doctorId == null || doctorId.isEmpty()) {
+					response.sendRedirect(request.getContextPath() + "/admin/schedule/?action=showSchedule&synced=" + rslt);
+				}
+				else {
+					response.sendRedirect(request.getContextPath() + "/admin/schedule/?action=showSchedule&doctorId=" + doctorId + "&synced=" + rslt);
+				}
+			} catch(Exception ex) {
+				request.setAttribute("errorMessage", ex.getMessage());
+	    	    showSchedule(request, response);
+	    	    return;
+			}
+			
+		}
+	
+	// 5. 휴진 삭제 (POST, action=deleteOff)
 	private void deleteOff(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException, SQLException {
 		Long offId = parseIdParameter(request, response, "offId");
