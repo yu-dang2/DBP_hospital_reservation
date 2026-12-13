@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -75,14 +75,15 @@
 															pattern="yyyy.MM.dd HH:mm" var="formattedDate" />
 
 														<fmt:formatDate value="${reservation.reservationDate}"
-															pattern="yyyy.MM.dd HH:mm" var="formattedDate" />
+															pattern="yyyy-MM-dd'T'HH:mm:ss" var="isoDate" />
 
 														<fmt:formatDate value="${reservation.createdAt}"
 															pattern="M월 d일(EEE)" var="createdDate" />
 
 														<tr class="reservation-row"
 															data-reservation-id="${reservation.reservationId}"
-															data-reservation-date="${formattedDate}"
+															data-reservation-date="${isoDate}"
+															data-display-date="${formattedDate}"
 															data-created-at="${createdDate}"
 															data-department="<c:out value='${reservation.doctor.departmentName}'/>"
 															data-doctor="<c:out value='${reservation.doctor.name}'/>"
@@ -94,10 +95,18 @@
 																${reservation.doctor.name}</td>
 
 															<td><span class="status"> <c:choose>
-																		<c:when test="${reservation.status == 'RESERVED'}">예약완료</c:when>
-																		<c:when test="${reservation.status == 'COMPLETED'}">진료완료</c:when>
-																		<c:when test="${reservation.status == 'CANCELED'}">취소</c:when>
-																		<c:when test="${reservation.status == 'NOSHOW'}">노쇼</c:when>
+																		<c:when test="${reservation.status == 'CANCELED'}">
+																			<span style="color: #dc3545; font-weight: 600;">취소</span>
+																		</c:when>
+																		<c:when test="${reservation.status == 'RESERVED'}">
+																			<span>예약완료</span>
+																		</c:when>
+																		<c:when test="${reservation.status == 'COMPLETED'}">
+																			<span>진료완료</span>
+																		</c:when>
+																		<c:when test="${reservation.status == 'NOSHOW'}">
+																			<span>노쇼</span>
+																		</c:when>
 																		<c:otherwise>알 수 없음</c:otherwise>
 																	</c:choose>
 															</span></td>
@@ -144,11 +153,12 @@
 								</div>
 
 								<div class="d-flex gap-2 mt-3">
-									<button type="button" class="btn btn-line flex-fill">
-										일시 변경</button>
+									<button type="button" id="updateReservationBtn"
+										class="btn btn-line flex-fill" disabled>일시 변경</button>
 
-									<button type="button" class="btn btn-danger-line flex-fill">
-										예약 취소</button>
+									<button type="button" id="cancelReservationBtn"
+										class="btn btn-danger-line flex-fill" disabled>예약 취소
+									</button>
 								</div>
 
 								<p class="small-note mt-3">변경·취소는 진료 24시간 전까지 가능해요.</p>
@@ -181,9 +191,32 @@ filterButtons.forEach(button => {
 });
 
 //예약 목록 클릭 시 오른쪽 상세 정보 표시
-const reservationRows = document.querySelectorAll(".reservation-row");
 
+const reservationRows = document.querySelectorAll(".reservation-row");
+const updateButton = document.getElementById("updateReservationBtn");
+const cancelButton = document.getElementById("cancelReservationBtn");
+
+function updateActionButtons(reservationDate, status) {
+    const now = new Date();
+    const appointmentDate = new Date(reservationDate);
+
+    const remainingTime = appointmentDate.getTime() - now.getTime();
+    const requiredTime = 24 * 60 * 60 * 1000;
+
+    const canChangeOrCancel =
+        status === "RESERVED" &&
+        remainingTime >= requiredTime;
+
+    updateButton.disabled = !canChangeOrCancel;
+    cancelButton.disabled = !canChangeOrCancel;
+}
+let selectedReservationId = null;
+
+const contextPath = "${pageContext.request.contextPath}";
+
+// 예약 행 클릭 이벤트
 reservationRows.forEach(row => {
+
     row.addEventListener("click", () => {
 
         // 기존 선택 표시 제거
@@ -194,19 +227,26 @@ reservationRows.forEach(row => {
         // 클릭한 행 선택
         row.classList.add("selected");
 
+        // 선택된 예약 ID 저장
+        selectedReservationId = row.dataset.reservationId;
+        updateActionButtons(
+        	    row.dataset.reservationDate,
+        	    row.dataset.status
+        	);
+
         // 예약 상세 정보 갱신
         document.getElementById("detailReservationId").textContent =
             row.dataset.reservationId;
 
         document.getElementById("detailReservationDate").textContent =
-            row.dataset.reservationDate;
+            row.dataset.displayDate;
 
         document.getElementById("detailDoctor").textContent =
             row.dataset.department + " · " + row.dataset.doctor;
-		
+
         document.getElementById("detailCreatedAt").textContent =
             row.dataset.createdAt;
-        
+
         const statusNames = {
             RESERVED: "예약완료",
             COMPLETED: "진료완료",
@@ -216,7 +256,56 @@ reservationRows.forEach(row => {
 
         document.getElementById("detailStatus").textContent =
             statusNames[row.dataset.status] || "알 수 없음";
+
     });
+
+});
+
+//예약 취소 버튼 클릭
+document.getElementById("cancelReservationBtn").addEventListener("click", () => {
+
+    if (!selectedReservationId) {
+        alert("취소할 예약을 먼저 선택해주세요.");
+        return;
+    }
+
+    if (!confirm("정말 예약을 취소하시겠습니까?")) {
+        return;
+    }
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = contextPath + "/reservation";
+
+    const actionInput = document.createElement("input");
+    actionInput.type = "hidden";
+    actionInput.name = "action";
+    actionInput.value = "cancelReservation";
+
+    const reservationIdInput = document.createElement("input");
+    reservationIdInput.type = "hidden";
+    reservationIdInput.name = "reservationId";
+    reservationIdInput.value = selectedReservationId;
+
+    form.appendChild(actionInput);
+    form.appendChild(reservationIdInput);
+
+    document.body.appendChild(form);
+    form.submit();
+});
+
+// 일시 변경 버튼 클릭 이벤트
+document.getElementById("updateReservationBtn").addEventListener("click", () => {
+
+    if (!selectedReservationId) {
+        alert("예약을 먼저 선택해주세요.");
+        return;
+    }
+
+    location.href = contextPath
+        + "/reservation?action=showUpdateForm&reservationId="
+        + selectedReservationId;
+
 });
 </script>
 </body>

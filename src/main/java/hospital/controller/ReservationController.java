@@ -28,7 +28,6 @@ public class ReservationController extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-    	//참고: View 연결 테스트 중에는 Manager 초기화를 생략합니다(일단 DB 제외하고 연결 테스트할때)
         reservationManager = new ReservationManager();
     }
 
@@ -86,26 +85,39 @@ public class ReservationController extends HttpServlet {
     }
 
     // 1. 예약 등록 화면
- // 1. 예약 등록 화면
     private void showReservationForm(HttpServletRequest request,
-                                     HttpServletResponse response)
+                                    HttpServletResponse response)
             throws ServletException, IOException, SQLException {
 
-        // 전체 진료과 목록 조회
+        // 예약하기 버튼에서 전달받은 의사 ID
+        Long doctorId = parseIdParameter(request, response, "doctorId");
+
+        if (doctorId == null) {
+            return;
+        }
+
+        // 선택한 의사 정보 조회
+        Doctor selectedDoctor = doctorManager.findDoctor(doctorId);
+
+        if (selectedDoctor == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        // 전체 진료과 목록
         List<Department> departments = doctorManager.findDepartmentList();
 
-        // 첫 번째 진료과를 기본 선택
-        Long deptId = departments.isEmpty()
-                ? null
-                : departments.get(0).getDeptId();
+        // 선택한 의사의 소속 진료과 ID
+        Long deptId = selectedDoctor.getDeptId();
 
-        // 선택된 진료과의 의사 목록 조회
+        // 해당 진료과의 의사 목록
         List<Doctor> doctors = doctorManager.findDoctorList(deptId);
 
-        // JSP에 조회 결과 전달
+        // JSP에 전달
         request.setAttribute("departments", departments);
         request.setAttribute("doctors", doctors);
         request.setAttribute("selectedDeptId", deptId);
+        request.setAttribute("selectedDoctorId", doctorId);
 
         request.getRequestDispatcher(
                 "/WEB-INF/views/reservation/ReservationForm.jsp"
@@ -230,9 +242,10 @@ public class ReservationController extends HttpServlet {
         }
         request.setAttribute("reservation", reservation);
 
-        // 예약 상세 화면으로 이동하기
-        request.getRequestDispatcher("/WEB-INF/views/reservation/reservationDetail.jsp")
-        	.forward(request, response);
+        // 예약 목록 화면으로 이동
+        response.sendRedirect(
+            request.getContextPath() + "/reservation?action=listReservations"
+        );
     }
 
     // 5. 예약 변경 화면
@@ -265,7 +278,7 @@ public class ReservationController extends HttpServlet {
         request.setAttribute("reservation", reservation);
 
         // 예약 변경 화면으로 이동하기
-        request.getRequestDispatcher("/WEB-INF/views/reservation/reservationUpdateForm.jsp")
+        request.getRequestDispatcher("/WEB-INF/views/reservation/ReservationUpdateForm.jsp")
         	.forward(request, response);
     }
 
@@ -307,7 +320,7 @@ public class ReservationController extends HttpServlet {
 
         	request.setAttribute("reservation", reservation);
 
-        	request.getRequestDispatcher("/WEB-INF/views/reservation/reservationUpdateForm.jsp")
+        	request.getRequestDispatcher("/WEB-INF/views/reservation/ReservationUpdateForm.jsp")
             	.forward(request, response);
         }
     }
@@ -343,8 +356,10 @@ public class ReservationController extends HttpServlet {
 
             request.setAttribute("reservation", reservation);
 
-            request.getRequestDispatcher("/WEB-INF/views/reservation/reservationDetail.jsp")
-            	.forward(request, response);
+         // 취소 실패 시 예약 목록으로 이동
+            response.sendRedirect(
+                request.getContextPath() + "/reservation?action=listReservations"
+            );
         }	
     }
     

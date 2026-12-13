@@ -38,7 +38,9 @@
 							<div>
 								<select id="doctorId" name="doctorId">
 									<c:forEach var="doctor" items="${doctors}">
-										<option value="${doctor.doctorId}">${doctor.name}</option>
+										<option value="${doctor.doctorId}"
+											${doctor.doctorId == selectedDoctorId ? 'selected' : ''}>
+											${doctor.name}</option>
 									</c:forEach>
 								</select>
 							</div>
@@ -67,8 +69,8 @@
 							action="${pageContext.request.contextPath}/reservation"
 							method="get">
 
-							<input type="hidden" name="action" value="showReservationForm">
-							<input type="hidden" name="doctorId" value="${doctorId}">
+							<input type="hidden" name="action" value="showReservationForm"> 
+							<input type="hidden" name="doctorId" value="${selectedDoctorId}">
 
 							<input type="hidden" name="year" id="selectedYear"> <input
 								type="hidden" name="month" id="selectedMonth"> <input

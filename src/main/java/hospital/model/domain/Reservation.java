@@ -28,9 +28,23 @@ public class Reservation {
         this.reservationDate = reservationDate;
     }
 
-    // 주요 메서드3: 예약 취소 가능 여부 확인(임시)
-    // 취소 변경 24시간 제한은 추가해야함
+    // 주요 메서드3: 예약 취소 가능 여부 확인
+    // 예약 취소 가능 여부 확인 (진료 24시간 전까지)
     public boolean isCancelable() {
-        return this.status == ReservationStatus.RESERVED;
+
+        if (this.status != ReservationStatus.RESERVED) {
+            return false;
+        }
+
+        if (this.reservationDate == null) {
+            return false;
+        }
+
+        long remainingTime =
+            this.reservationDate.getTime() - System.currentTimeMillis();
+
+        long requiredTime = 24L * 60 * 60 * 1000;
+
+        return remainingTime >= requiredTime;
     }
 }
