@@ -9,7 +9,6 @@ import java.util.Date;
 import java.util.List;
 
 import hospital.model.domain.Doctor;
-import hospital.model.domain.Member;
 import hospital.model.domain.GeneralMember;
 import hospital.model.domain.Reservation;
 import hospital.model.domain.ReservationStatus;
@@ -89,14 +88,11 @@ public class ReservationDAO {
 
         StringBuffer query = new StringBuffer();
         query.append("SELECT R.RESERVATION_ID, R.RESERVATION_DATE, R.STATUS, ");
-        query.append("       M.MEMBER_ID, M.NAME AS MEMBER_NAME, ");
-        query.append("       D.DOCTOR_ID, D.NAME AS DOCTOR_NAME, ");
-        query.append("       dept.DEPT_NAME AS DEPARTMENT_NAME "); // 추가
+        query.append("       R.MEMBER_ID, R.MEMBER_NAME, ");
+        query.append("       R.DOCTOR_ID, R.DOCTOR_NAME, ");
+        query.append("       R.DEPARTMENT_NAME "); // 추가
 
-        query.append("FROM RESERVATION R ");
-        query.append("JOIN MEMBER M ON R.MEMBER_ID = M.MEMBER_ID ");
-        query.append("JOIN DOCTOR D ON R.DOCTOR_ID = D.DOCTOR_ID ");
-        query.append("JOIN DEPARTMENT dept ON D.DEPT_ID = dept.DEPT_ID "); // 추가
+        query.append("FROM V_RESERVATION_LIST R ");
         query.append("WHERE 1 = 1 ");
 
         if (date != null) {
