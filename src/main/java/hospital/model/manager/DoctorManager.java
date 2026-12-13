@@ -201,6 +201,7 @@ public class DoctorManager {
     	}
     }
     
+
 	public int syncHolidayOffs(int year, int month) throws Exception{
 		HolidayApiClient hac = new HolidayApiClient();
 		ReservationDAO reservationDAO = new ReservationDAO();
@@ -209,6 +210,7 @@ public class DoctorManager {
 
 		List<DoctorOff> holidays = hac.fetchHolidays(year,month);
 		List<Doctor> doctors = doctorDAO.findAll();
+
 		int count = 0;
 				
 		for(Doctor doctor : doctors) {
