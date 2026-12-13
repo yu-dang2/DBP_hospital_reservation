@@ -40,6 +40,13 @@
 				<section class="col-lg-9">
 					<h1 class="mb-4">예약 내역</h1>
 
+					<!-- 예약 취소 실패 메시지 -->
+					<c:if test="${not empty errorMessage}">
+						<div class="alert alert-danger" role="alert">
+							<c:out value="${errorMessage}" />
+						</div>
+					</c:if>
+
 					<div class="row g-4">
 
 						<!-- 예약 목록 -->
@@ -77,12 +84,15 @@
 														<fmt:formatDate value="${reservation.reservationDate}"
 															pattern="yyyy-MM-dd'T'HH:mm:ss" var="isoDate" />
 
+														<c:set var="reservationTimestamp"
+															value="${reservation.reservationDate.time}" />
+
 														<fmt:formatDate value="${reservation.createdAt}"
 															pattern="M월 d일(EEE)" var="createdDate" />
 
 														<tr class="reservation-row"
 															data-reservation-id="${reservation.reservationId}"
-															data-reservation-date="${isoDate}"
+															data-reservation-date="${reservationTimestamp}"
 															data-display-date="${formattedDate}"
 															data-created-at="${createdDate}"
 															data-department="<c:out value='${reservation.doctor.departmentName}'/>"
@@ -196,11 +206,11 @@ const reservationRows = document.querySelectorAll(".reservation-row");
 const updateButton = document.getElementById("updateReservationBtn");
 const cancelButton = document.getElementById("cancelReservationBtn");
 
-function updateActionButtons(reservationDate, status) {
-    const now = new Date();
-    const appointmentDate = new Date(reservationDate);
+function updateActionButtons(reservationTimestamp, status) {
+    const now = Date.now();
+    const appointmentTime = Number(reservationTimestamp);
 
-    const remainingTime = appointmentDate.getTime() - now.getTime();
+    const remainingTime = appointmentTime - now;
     const requiredTime = 24 * 60 * 60 * 1000;
 
     const canChangeOrCancel =
@@ -210,6 +220,7 @@ function updateActionButtons(reservationDate, status) {
     updateButton.disabled = !canChangeOrCancel;
     cancelButton.disabled = !canChangeOrCancel;
 }
+
 let selectedReservationId = null;
 
 const contextPath = "${pageContext.request.contextPath}";

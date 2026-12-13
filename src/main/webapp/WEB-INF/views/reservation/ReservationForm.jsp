@@ -1,22 +1,37 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <jsp:include page="/WEB-INF/views/common/head.jsp">
-        <jsp:param name="title" value="진료 예약" />
-    </jsp:include>
+<jsp:include page="/WEB-INF/views/common/head.jsp">
+	<jsp:param name="title" value="진료 예약" />
+</jsp:include>
+<style>
+.slot.reserved {
+	text-decoration: line-through;
+	color: #999;
+	background-color: #f1f1f1;
+	border-color: #ddd;
+	cursor: not-allowed;
+	opacity: 0.7;
+}
 
-    <style>
-        .slot.reserved {
-            text-decoration: line-through;
-            color: #999;
-            background-color: #f1f1f1;
-            border-color: #ddd;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-    </style>
+.cal-day.off-day {
+    background-color: #f1f1f1;
+    color: #aaa;
+    cursor: not-allowed;
+    border-color: #ddd;
+    opacity: 0.7;
+}
+</style>
+<div id="doctorOffDates" hidden>
+	<c:forEach var="off" items="${doctorOffs}">
+		<fmt:formatDate value="${off.offDate}" pattern="yyyy-MM-dd"
+			var="offDateText" />
+		<span data-date="${offDateText}"></span>
+	</c:forEach>
+</div>
 </head>
 <body>
 	<%-- 공통 헤더 --%>
@@ -141,10 +156,52 @@
     const monthLabel = document.getElementById("monthLabel");
     const timeSlots = document.getElementById("timeSlots");
     
+ // 의사 휴진일 목록
+let doctorOffDates = new Set(
+    Array.from(
+        document.querySelectorAll("#doctorOffDates [data-date]")
+    ).map(el => el.dataset.date)
+);
+    console.log("휴진일 목록:", [...doctorOffDates]);
+    
 
  // 예약 시간 조회 요청의 순서를 관리
  let reservedTimeRequest = 0;
 
+//선택한 의사의 휴진일 목록 조회
+ async function loadDoctorOffDates() {
+
+     const doctorId = doctorSelect.value;
+
+     if (!doctorId) {
+         doctorOffDates = new Set();
+         renderCalendar();
+         return;
+     }
+
+     try {
+         const url = contextPath
+             + "/reservation?action=findDoctorOffDates"
+             + "&doctorId=" + encodeURIComponent(doctorId);
+
+         const response = await fetch(url);
+
+         if (!response.ok) {
+             throw new Error("휴진일 목록을 불러오지 못했습니다.");
+         }
+
+         const offDates = await response.json();
+
+         doctorOffDates = new Set(offDates);
+
+         renderCalendar();
+
+     } catch (error) {
+         console.error("휴진일 조회 오류:", error);
+         alert(error.message);
+     }
+ }
+ 
  async function renderTimeSlots() {
 
      const dayOfWeek = new Date(
@@ -173,6 +230,7 @@
 
          button.type = "button";
          button.className = "slot";
+         button.disabled = true; 
          button.textContent = hour + ":" + minute;
 
          timeSlots.appendChild(button);
@@ -215,12 +273,17 @@
          // 예약된 시간은 취소선 표시 및 선택 불가
          timeSlots.querySelectorAll(".slot").forEach(button => {
 
-             if (reservedTimes.includes(button.textContent.trim())) {
-                 button.classList.add("reserved");
-                 button.disabled = true;
-                 button.title = "이미 예약된 시간입니다.";
-             }
-         });
+        	    if (reservedTimes.includes(button.textContent.trim())) {
+        	        button.classList.add("reserved");
+        	        button.classList.remove("active");
+        	        button.disabled = true;
+        	        button.title = "이미 예약된 시간입니다.";
+        	    } else {
+        	        button.disabled = false;
+        	    }
+        	});
+
+        	updateSelectedSchedule();
 
      } catch (error) {
          console.error("예약 시간 조회 오류:", error);
@@ -250,7 +313,9 @@
             " · " + departmentName + " " + doctorName;
     }
 
+
     function renderCalendar() {
+
         calendar.querySelectorAll(".cal-day, .calendar-empty")
             .forEach(element => element.remove());
 
@@ -268,38 +333,56 @@
 
         // 날짜 버튼 생성
         for (let day = 1; day <= lastDate; day++) {
+
             const button = document.createElement("button");
             button.type = "button";
             button.className = "cal-day";
             button.textContent = day;
-            
+
             const date = new Date(currentYear, currentMonth, day);
 
-         // 오늘보다 이전 날짜는 선택 불가
-         if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
-             button.disabled = true;
-             button.classList.add("past");
-         }
+            // 날짜를 yyyy-MM-dd 형식으로 변환
+            const dateText =
+                currentYear + "-" +
+                String(currentMonth + 1).padStart(2, "0") + "-" +
+                String(day).padStart(2, "0");
 
-      // 실제 선택한 날짜는 active로 표시
-         if (
-             currentYear === selectedYear &&
-             currentMonth === selectedMonth &&
-             day === selectedDate
-         ) {
-             button.classList.add("active");
-         }
+            // 오늘보다 이전 날짜는 선택 불가
+            if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+                button.disabled = true;
+                button.classList.add("past");
+            }
 
-         // 오늘 날짜는 별도 클래스로 표시
-         if (
-             currentYear === today.getFullYear() &&
-             currentMonth === today.getMonth() &&
-             day === today.getDate()
-         ) {
-             button.classList.add("today");
-         }
+            // 의사 휴진일은 선택 불가
+            if (doctorOffDates.has(dateText)) {
+                button.disabled = true;
+                button.classList.add("off-day");
+                button.textContent = day + " 휴진";
+            }
+
+            // 실제 선택한 날짜는 active로 표시
+            if (
+                currentYear === selectedYear &&
+                currentMonth === selectedMonth &&
+                day === selectedDate
+            ) {
+                button.classList.add("active");
+            }
+
+            // 오늘 날짜는 별도 클래스로 표시
+            if (
+                currentYear === today.getFullYear() &&
+                currentMonth === today.getMonth() &&
+                day === today.getDate()
+            ) {
+                button.classList.add("today");
+            }
 
             button.addEventListener("click", () => {
+
+                // 비활성화된 날짜는 선택하지 않음
+                if (button.disabled) return;
+
                 selectedDate = day;
                 selectedYear = currentYear;
                 selectedMonth = currentMonth;
@@ -311,18 +394,21 @@
                 calendar.querySelectorAll(".cal-day").forEach(btn => {
                     btn.classList.remove("active");
                 });
+
                 button.classList.add("active");
 
-                const dateText = (currentMonth + 1) + "월 " + day + "일";
-                document.getElementById("availableTimeTitle").textContent =
-                    dateText + " 예약 가능 시간";
+                const selectedDateText = (currentMonth + 1) + "월 " + day + "일";
 
-                renderTimeSlots(); 
+                document.getElementById("availableTimeTitle").textContent =
+                    selectedDateText + " 예약 가능 시간";
+
+                renderTimeSlots();
             });
 
             calendar.appendChild(button);
         }
     }
+
 
     document.getElementById("prevMonth").addEventListener("click", () => {
         currentMonth--;
@@ -407,6 +493,7 @@ timeSlots.addEventListener("click", event => {
             doctorSelect.disabled = false;
             reserveButton.disabled = false;
 
+            await loadDoctorOffDates();
             renderTimeSlots();
             updateSelectedSchedule();
 
@@ -416,7 +503,8 @@ timeSlots.addEventListener("click", event => {
             alert(error.message);
         }
     });
-    doctorSelect.addEventListener("change", () => {
+    doctorSelect.addEventListener("change", async () => {
+        await loadDoctorOffDates();
         renderTimeSlots();
         updateSelectedSchedule();
     });

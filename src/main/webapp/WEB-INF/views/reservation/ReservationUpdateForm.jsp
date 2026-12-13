@@ -16,7 +16,22 @@
         cursor: not-allowed;
         opacity: 0.7;
     }
+    .cal-day.off-day {
+    background-color: #f1f1f1;
+    color: #aaa;
+    cursor: not-allowed;
+    border-color: #ddd;
+    opacity: 0.7;
+}
 </style>
+<div id="doctorOffDates" hidden>
+    <c:forEach var="off" items="${doctorOffs}">
+        <fmt:formatDate value="${off.offDate}"
+                        pattern="yyyy-MM-dd"
+                        var="offDateText" />
+        <span data-date="${offDateText}"></span>
+    </c:forEach>
+</div>
 </head>
 <body>
 	<%-- 공통 헤더 --%>
@@ -138,6 +153,15 @@
     const monthLabel = document.getElementById("monthLabel");
     const timeSlots = document.getElementById("timeSlots");
     const doctorId = "${reservation.doctor.doctorId}";
+ 	// 의사 휴진일 목록
+    const doctorOffDates = new Set(
+        Array.from(
+            document.querySelectorAll("#doctorOffDates [data-date]")
+        ).map(el => el.dataset.date)
+    );
+
+    console.log("변경 화면 휴진일:", [...doctorOffDates]);
+    
     const reservationId = "${reservation.reservationId}";
 
     let reservedTimeRequest = 0;
@@ -171,6 +195,7 @@
             const button = document.createElement("button");
             button.type = "button";
             button.className = "slot";
+            button.disabled = true;
             button.textContent = timeText;
 
             // 처음 화면에 들어왔을 때 기존 예약 시간 선택
@@ -220,10 +245,15 @@
 
                 if (reservedTimes.includes(button.textContent.trim())) {
                     button.classList.add("reserved");
+                    button.classList.remove("active");
                     button.disabled = true;
                     button.title = "이미 예약된 시간입니다.";
+                } else {
+                    button.disabled = false;
                 }
             });
+
+            updateSelectedSchedule();
 
         } catch (error) {
             console.error("예약 시간 조회 오류:", error);
@@ -274,6 +304,19 @@ function updateSelectedSchedule() {
             
             const date = new Date(currentYear, currentMonth, day);
 
+         // 날짜를 yyyy-MM-dd 형식으로 변환
+            const dateText =
+                currentYear + "-" +
+                String(currentMonth + 1).padStart(2, "0") + "-" +
+                String(day).padStart(2, "0");
+
+            // 의사 휴진일은 선택 불가
+            if (doctorOffDates.has(dateText)) {
+                button.disabled = true;
+                button.classList.add("off-day");
+                button.textContent = day + " 휴진";
+            }
+            
          // 오늘보다 이전 날짜는 선택 불가
          if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
              button.disabled = true;

@@ -15,6 +15,7 @@ import hospital.model.domain.Doctor;
 import hospital.model.domain.DoctorSchedule;
 import hospital.model.domain.MedicalRecord;
 import hospital.model.domain.ReservationFormData;
+import hospital.model.dao.DoctorOffDAO;
 
 public class ReservationManager {
 
@@ -22,12 +23,14 @@ public class ReservationManager {
 	private DoctorDAO doctorDAO;
 	private DoctorScheduleDAO doctorScheduleDAO;
 	private MedicalRecordDAO medicalRecordDAO;
+	private DoctorOffDAO doctorOffDAO;
 
 	public ReservationManager() {
 		reservationDAO = new ReservationDAO();
 		doctorDAO = new DoctorDAO();
 		doctorScheduleDAO = new DoctorScheduleDAO();
 		medicalRecordDAO = new MedicalRecordDAO();
+		doctorOffDAO = new DoctorOffDAO();
 
 	}
 
@@ -89,6 +92,14 @@ public class ReservationManager {
 		if (reserveDateTime == null || !reserveDateTime.after(new Date())) {
 			return 0;
 		}
+		
+		// 의사 휴진 여부 확인
+		if (isDoctorOff(
+		        reservation.getDoctor().getDoctorId(),
+		        reserveDateTime)) {
+		    return 0;
+		}
+		
 		boolean exists = reservationDAO.existsActiveReservation(reservation.getDoctor().getDoctorId(), reserveDateTime);
 
 		if (exists) {
@@ -114,9 +125,16 @@ public class ReservationManager {
 		    return 0;
 		}
 
-		// 변경하려는 예약 시간이 현재보다 미래인지 확인(추가)
+		// 변경하려는 예약 시간이 현재보다 미래인지 확인
 		if (reserveDateTime == null || !reserveDateTime.after(new Date())) {
-			return 0;
+		    return 0;
+		}
+
+		// 변경하려는 날짜가 의사의 휴진일인지 확인
+		if (isDoctorOff(
+		        reservation.getDoctor().getDoctorId(),
+		        reserveDateTime)) {
+		    return 0;
 		}
 
 		reservation.changeSchedule(reserveDateTime);
@@ -171,6 +189,18 @@ public class ReservationManager {
 		formData.setSchedules(schedules);
 
 		return formData;
+	}
+	
+	// 특정 의사의 특정 날짜 휴진 여부 확인
+	public boolean isDoctorOff(Long doctorId, Date reservationDate)
+	        throws SQLException {
+
+	    if (doctorId == null || reservationDate == null) {
+	        return false;
+	    }
+
+	    return doctorOffDAO.existsByDoctorIdAndDate(
+	            doctorId, reservationDate);
 	}
 
 	/* =======관리자 기능======= */

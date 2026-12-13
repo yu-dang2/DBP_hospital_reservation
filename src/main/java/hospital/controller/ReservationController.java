@@ -54,7 +54,8 @@ public class ReservationController extends HttpServlet {
                 
             } else if ("findReservedTimes".equals(action)) {
                 findReservedTimes(request, response);
-
+            } else if ("findDoctorOffDates".equals(action)) {
+                findDoctorOffDates(request, response);
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
             }
@@ -106,7 +107,9 @@ public class ReservationController extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-
+        
+     // 선택한 의사의 휴진일 목록 전달
+        request.setAttribute("doctorOffs", selectedDoctor.getOffs());
         // 전체 진료과 목록
         List<Department> departments = doctorManager.findDepartmentList();
 
@@ -209,20 +212,27 @@ public class ReservationController extends HttpServlet {
         }
     }
 
-    // 3. 예약 목록
-    private void listReservations(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
+	// 3. 예약 목록
+	private void listReservations(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException, SQLException {
 
-        Long memberId = (Long) request.getSession().getAttribute("memberId");
-        // 회원 예약 내역 조회
-        List<Reservation> reservationList =
-                reservationManager.findReservationsByMemberId(memberId);
-        request.setAttribute("reservationList", reservationList); //결과 전달
+		Long memberId = (Long) request.getSession().getAttribute("memberId");
 
-        // 예약 목록 화면으로 이동하기
-        request.getRequestDispatcher("/WEB-INF/views/reservation/ReservationList.jsp")
-        	.forward(request, response);
-    }
+		// 회원 예약 내역 조회
+		List<Reservation> reservationList = reservationManager.findReservationsByMemberId(memberId);
+		request.setAttribute("reservationList", reservationList); // 결과 전달
+
+		// 세션에 저장된 취소 실패 메시지를 가져와 화면에 전달
+		String errorMessage = (String) request.getSession().getAttribute("errorMessage");
+
+		if (errorMessage != null) {
+			request.setAttribute("errorMessage", errorMessage);
+			request.getSession().removeAttribute("errorMessage");
+		}
+
+		// 예약 목록 화면으로 이동하기
+		request.getRequestDispatcher("/WEB-INF/views/reservation/ReservationList.jsp").forward(request, response);
+	}
 
     // 4. 예약 상세
     private void showReservationDetail(HttpServletRequest request, HttpServletResponse response)
@@ -234,6 +244,8 @@ public class ReservationController extends HttpServlet {
         if (reservationId == null) {
             return;
         }
+        
+        
 
         // 본인의 예약인지 확인 + 상세 조회
         Reservation reservation =
@@ -278,6 +290,12 @@ public class ReservationController extends HttpServlet {
             return;
         }
 
+        // 예약한 의사 정보 및 휴진일 조회
+        Doctor doctor = doctorManager.findDoctor(
+            reservation.getDoctor().getDoctorId()
+        );
+
+        request.setAttribute("doctorOffs", doctor.getOffs());
         request.setAttribute("reservation", reservation);
 
         // 예약 변경 화면으로 이동하기
@@ -328,43 +346,30 @@ public class ReservationController extends HttpServlet {
         }
     }
 
-    // 7. 예약 취소
-    private void cancelReservation(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
+	// 7. 예약 취소
+	private void cancelReservation(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException, SQLException {
 
-        Long memberId = (Long) request.getSession().getAttribute("memberId");
-        Long reservationId = parseIdParameter(request, response, "reservationId");
+		Long memberId = (Long) request.getSession().getAttribute("memberId");
+		Long reservationId = parseIdParameter(request, response, "reservationId");
 
-        if (reservationId == null) {
-            return;
-        }
+		if (reservationId == null) {
+			return;
+		}
 
-        // 예약 취소 요청
-        int result = reservationManager.cancelReservation(reservationId, memberId);
+		// 예약 취소 요청
+		int result = reservationManager.cancelReservation(reservationId, memberId);
 
-        if (result > 0) {
-            response.sendRedirect(
-                    request.getContextPath() + "/reservation?action=listReservations");
-        } else {
-            request.setAttribute("errorMessage", "예약 취소에 실패했습니다.");
+		if (result > 0) {
+			response.sendRedirect(request.getContextPath() + "/reservation?action=listReservations");
+		} else {
+			// 취소 실패 메시지를 세션에 저장
+			request.getSession().setAttribute("errorMessage", "예약 취소에 실패했습니다. 진료 24시간 전까지 취소할 수 있습니다.");
 
-            // 예약 상세 정보 재조회 = 취소에 실패하여 다시 상세화면으로 돌아감
-            Reservation reservation =
-                    reservationManager.findReservationById(reservationId, memberId);
-
-            if (reservation == null) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND);
-                return;
-            }
-
-            request.setAttribute("reservation", reservation);
-
-         // 취소 실패 시 예약 목록으로 이동
-            response.sendRedirect(
-                request.getContextPath() + "/reservation?action=listReservations"
-            );
-        }	
-    }
+			// 예약 목록으로 이동
+			response.sendRedirect(request.getContextPath() + "/reservation?action=listReservations");
+		}
+	}
     
     // 예약 일시 문자열을 Date 객체로 변환 -> 코드 단순화를 위해 추가함
     private java.util.Date parseReservationDate(
@@ -577,5 +582,43 @@ public class ReservationController extends HttpServlet {
                     .replace("\"", "\\\"")
                     .replace("\n", "\\n")
                     .replace("\r", "\\r");
+    }
+    
+ // 특정 의사의 휴진일 목록 조회
+    private void findDoctorOffDates(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException, SQLException {
+
+        Long doctorId = parseIdParameter(request, response, "doctorId");
+        if (doctorId == null) return;
+
+        Doctor doctor = doctorManager.findDoctor(doctorId);
+
+        if (doctor == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        response.setContentType("application/json; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
+
+        StringBuilder json = new StringBuilder("[");
+
+        List<hospital.model.domain.DoctorOff> offs = doctor.getOffs();
+
+        for (int i = 0; i < offs.size(); i++) {
+            if (i > 0) json.append(",");
+
+            java.text.SimpleDateFormat sdf =
+                    new java.text.SimpleDateFormat("yyyy-MM-dd");
+
+            json.append("\"")
+                .append(sdf.format(offs.get(i).getOffDate()))
+                .append("\"");
+        }
+
+        json.append("]");
+        response.getWriter().write(json.toString());
     }
 }
