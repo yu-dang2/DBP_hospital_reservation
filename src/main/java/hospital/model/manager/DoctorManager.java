@@ -3,14 +3,17 @@ package hospital.model.manager;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import hospital.model.api.HolidayApiClient;
 import hospital.model.dao.DepartmentDAO;
 import hospital.model.dao.DoctorDAO;
 import hospital.model.dao.DoctorOffDAO;
 import hospital.model.dao.DoctorScheduleDAO;
+import hospital.model.dao.ReservationDAO;
 import hospital.model.dao.SymptomKeywordDAO;
 import hospital.model.domain.Department;
 import hospital.model.domain.Doctor;
@@ -197,6 +200,39 @@ public class DoctorManager {
     	
     	}
     }
+    
+	public int syncHolidayOffs(int year, int month) throws Exception{
+		HolidayApiClient hac = new HolidayApiClient();
+		ReservationDAO reservationDAO = new ReservationDAO();
+		DoctorDAO doctorDAO = new DoctorDAO();
+		DoctorOffDAO doctorOffDAO = new DoctorOffDAO();
+
+		List<DoctorOff> holidays = hac.fetchHolidays(year,month);
+		List<Doctor> doctors = doctorDAO.findAll();
+		int count = 0;
+				
+		for(Doctor doctor : doctors) {
+			for(DoctorOff h : holidays) {
+				Long doctorId = doctor.getDoctorId();
+				Date date = h.getOffDate();
+				if(doctorOffDAO.existsByDoctorIdAndDate(doctorId, date) || reservationDAO.existsReservedByDoctorIdAndDate(doctorId, date)) {
+					continue;					
+				}
+				
+				//저장하기
+				DoctorOff saveDoctorOff = new DoctorOff();
+				saveDoctorOff.setDoctorId(doctorId);
+				saveDoctorOff.setOffDate(date);
+				saveDoctorOff.setReason(h.getReason());
+				saveDoctorOff.setSource(h.getSource());
+				
+				doctorOffDAO.create(saveDoctorOff);
+				count++;
+			}		
+		}
+		
+		return count;
+	}
     
     public void deleteDoctorOff(Long offId)
             throws SQLException, DoctorOffNotDeletableException{
