@@ -17,13 +17,13 @@
   <div class="container-xl">
     <div class="row g-4">
 
-      <%-- 좌측 메뉴 --%>
+      <%-- 좌측 버튼 --%>
       <aside class="col-md-3">
         <nav class="card-w side-nav">
           <div class="label">마이페이지</div>
           <a href="${ctx}/members/me" class="${mode == 'view' ? 'active' : ''}">내 정보</a>
           <a href="${ctx}/members/me/edit" class="${mode == 'edit' ? 'active' : ''}">정보 수정</a>
-          <a href="${ctx}/reservation?action=listReservations">예약내역</a>
+          <a href="${ctx}/reservation?action=listReservations">예약 내역</a>
           <a href="${ctx}/members/me/withdraw" class="danger ${mode == 'withdraw' ? 'active' : ''}">회원 탈퇴</a>
         </nav>
       </aside>
@@ -37,7 +37,7 @@
           <div class="notice danger mb-3"><c:out value="${errorMessage}"/></div>
         </c:if>
 
-        <%-- ================= 조회 모드 ================= --%>
+        <%-- 회원 정보 조회 --%>
         <c:if test="${mode == 'view'}">
           <div class="card-w mb-4">
             <h2 class="mb-3">회원 정보</h2>
@@ -120,7 +120,7 @@
           </div>
         </c:if>
 
-        <%-- ================= 정보 수정 모드 ================= --%>
+        <%-- 회원 정보 수정 --%>
         <c:if test="${mode == 'edit'}">
           <div class="card-w">
             <h2 class="mb-4">회원 정보 수정</h2>
@@ -177,13 +177,13 @@
           </div>
         </c:if>
 
-        <%-- ================= 회원 탈퇴 모드 ================= --%>
+        <%-- 회원 탈퇴 --%>
         <c:if test="${mode == 'withdraw'}">
           <div class="card-w">
             <h2 class="mb-4">회원 탈퇴</h2>
             <div class="notice mb-4">
-              탈퇴하면 계정으로 로그인할 수 없습니다. 진료 예정인 예약이 있으면 탈퇴할 수 없으니,
-              먼저 예약을 취소해 주세요. 예약 및 진료기록은 병원 기록을 위해 보존됩니다.
+              탈퇴하면 계정으로 로그인할 수 없습니다. 예정인 예약이 있으면 탈퇴할 수 없으니,
+              먼저 예약을 취소해 주세요.
             </div>
 
             <form id="withdrawForm" method="post" action="${ctx}/members/me/withdraw">
