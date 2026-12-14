@@ -84,6 +84,8 @@ FROM (
     SELECT '귀가 아프', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀가 아파', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀가 아픈', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 아픕', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 아팠', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀가 먹먹', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '청력', 1.00, '이비인후과' FROM DUAL UNION ALL
     SELECT '난청', 1.00, '이비인후과' FROM DUAL UNION ALL
@@ -166,6 +168,8 @@ FROM (
     SELECT '눈이 아프', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈이 아파', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈이 아픈', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 아픕', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 아팠', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈이 뻑뻑', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈이 부', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '침침', 0.90, '안과' FROM DUAL UNION ALL
