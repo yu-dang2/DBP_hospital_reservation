@@ -29,8 +29,11 @@ public class HolidayApiClient {
 		String xml = requestXml(year, month);
 
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		Document doc = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
 		factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		factory.setXIncludeAware(false);		
+		Document doc = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
 
 		String resultCode = getText(doc.getDocumentElement(), "resultCode");
 		if (!"00".equals(resultCode)) {
