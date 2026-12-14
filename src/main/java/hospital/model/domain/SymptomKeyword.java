@@ -12,8 +12,7 @@ public class SymptomKeyword {
     private double weight;           // 진료과와의 관련도 (0 초과 1 이하)
     private Long deptId;
 
-    // 주요 메서드: 증상 문장에 키워드가 포함되어 있는지 
-    //(임시 메서드, 추후 수정 필요)
+    // 증상 문장에 키워드가 포함되어 있는지 확인
     public boolean matches(String sentence) {
         return sentence != null
                 && keyword != null
