@@ -156,7 +156,10 @@ FROM (
     SELECT '시력', 1.00, '안과' FROM DUAL UNION ALL
     SELECT '눈곱', 1.00, '안과' FROM DUAL UNION ALL
     SELECT '다래끼', 1.00, '안과' FROM DUAL UNION ALL
-    SELECT '눈이', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈 통증', 1.00, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 아', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 뻑뻑', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 부', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '침침', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈물', 0.80, '안과' FROM DUAL UNION ALL
 
