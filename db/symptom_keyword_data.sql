@@ -80,7 +80,10 @@ FROM (
     SELECT '인후통', 1.00, '이비인후과' FROM DUAL UNION ALL
     SELECT '목이 아', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '목이 붓', 0.90, '이비인후과' FROM DUAL UNION ALL
-    SELECT '귀가', 0.90, '이비인후과' FROM DUAL UNION ALL
+    -- 귀 증상: '귀가'만 쓰면 "귀가 후"(집에 돌아온 뒤)에도 걸리므로 증상 표현까지 포함
+    SELECT '귀 통증', 1.00, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 아', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 먹먹', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '이명', 1.00, '이비인후과' FROM DUAL UNION ALL
 
     -- 기침: 내과 관련 높음, 이비인후과 관련 높음, 가정의학과 겹침
