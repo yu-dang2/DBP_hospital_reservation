@@ -10,10 +10,7 @@ import hospital.model.domain.GeneralMember;
 import hospital.model.domain.Member;
 import util.JDBCUtil;
 
-/*
- - MEMBER 테이블 접근 클래스 (담당: 김민진)
- - 업무 규칙(비밀번호 해싱, 본인 확인, 중복 결과 해석)은 MemberManager가 담당
- */
+
 public class MemberDAO {
     private static final String SELECT_MEMBER_COLUMNS =
             "SELECT MEMBER_ID, USER_ID, PASSWORD, NAME, BIRTH, PHONE, EMAIL, ROLE, STATUS, CREATED_AT "
@@ -35,7 +32,7 @@ public class MemberDAO {
         return queryOne(query.toString(), new Object[] { memberId });
     }
 
-    // 아이디 중복 확인 (가입 화면 중복 확인, 가입 직전 재검사)
+    // 아이디 중복 확인
     public boolean existsByUserId(String userId) throws SQLException {
         StringBuffer query = new StringBuffer();
         query.append("SELECT USER_ID ");
@@ -96,7 +93,8 @@ public class MemberDAO {
         return memberId;
     }
 
-    // 회원 정보 수정: password가 null 또는 빈 값이면 기존 비밀번호를 유지
+    // 회원 정보 수정
+    //  password가 null 또는 빈 값이면 기존 비밀번호를 유지
     public int update(Member member) throws SQLException {
         boolean changePassword = member.getPassword() != null && !member.getPassword().isEmpty();
 
@@ -135,7 +133,7 @@ public class MemberDAO {
         }
     }
 
-    // 탈퇴 처리: 행은 삭제하지 않고 STATUS만 변경. 반환값은 갱신 행의 수
+    // 회원 탈퇴 처리
     public int markWithdrawn(Long memberId) throws SQLException {
         StringBuffer query = new StringBuffer();
         query.append("UPDATE MEMBER ");
@@ -161,8 +159,7 @@ public class MemberDAO {
     }
 
     
-    // ---------- private ----------
-
+    // 다음 회원 번호 조회
     private long nextMemberId() throws SQLException {
         StringBuffer query = new StringBuffer();
         query.append("SELECT SEQ_MEMBER.NEXTVAL AS MEMBER_ID ");
@@ -185,7 +182,7 @@ public class MemberDAO {
             jdbcUtil.close();
         }
     }
-
+    // ResultSet에서 회원 정보를 읽어 Member 객체로 변환
     private Member queryOne(String sql, Object[] params) throws SQLException {
         JDBCUtil jdbcUtil = new JDBCUtil();
         try {
@@ -207,6 +204,7 @@ public class MemberDAO {
         }
     }
 
+    // 멤버 객체 생성
     private Member toMember(ResultSet rs) throws SQLException {
         GeneralMember member = new GeneralMember();
         member.setMemberId(rs.getLong("MEMBER_ID"));
