@@ -81,8 +81,14 @@ FROM (
     SELECT '목이 아', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '목이 붓', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀 통증', 1.00, '이비인후과' FROM DUAL UNION ALL
-    SELECT '귀가 아', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 아프', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 아파', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '귀가 아픈', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀가 먹먹', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '청력', 1.00, '이비인후과' FROM DUAL UNION ALL
+    SELECT '난청', 1.00, '이비인후과' FROM DUAL UNION ALL
+    SELECT '안 들려', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '안들려', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '이명', 1.00, '이비인후과' FROM DUAL UNION ALL
 
     -- 기침: 내과 관련 높음, 이비인후과 관련 높음, 가정의학과 겹침
@@ -157,7 +163,9 @@ FROM (
     SELECT '눈곱', 1.00, '안과' FROM DUAL UNION ALL
     SELECT '다래끼', 1.00, '안과' FROM DUAL UNION ALL
     SELECT '눈 통증', 1.00, '안과' FROM DUAL UNION ALL
-    SELECT '눈이 아', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 아프', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 아파', 0.90, '안과' FROM DUAL UNION ALL
+    SELECT '눈이 아픈', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈이 뻑뻑', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈이 부', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '침침', 0.90, '안과' FROM DUAL UNION ALL
