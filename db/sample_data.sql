@@ -100,12 +100,12 @@
             (SELECT DOCTOR_ID FROM DOCTOR WHERE NAME = '김시습'),
             TRUNC(SYSDATE) + 14/24, 'R');
     
-    -- 내일 11:00, 심청 / user1
+    -- 12/21(월) 11:00, 심청 / user1
     INSERT INTO RESERVATION (RESERVATION_ID, MEMBER_ID, DOCTOR_ID, RESERVATION_DATE, STATUS)
     VALUES (SEQ_RESERVATION.NEXTVAL,
             (SELECT MEMBER_ID FROM MEMBER WHERE USER_ID = 'user1'),
             (SELECT DOCTOR_ID FROM DOCTOR WHERE NAME = '심청'),
-            TRUNC(SYSDATE) + 1 + 11/24, 'R');
+            DATE '2026-12-21'+ 11/24, 'R');
     
     -- 어제 09:00, 허생원 / user2 (진료완료)
     INSERT INTO RESERVATION (RESERVATION_ID, MEMBER_ID, DOCTOR_ID, RESERVATION_DATE, STATUS)
@@ -114,12 +114,11 @@
             (SELECT DOCTOR_ID FROM DOCTOR WHERE NAME = '허생원'),
             TRUNC(SYSDATE) - 1 + 9/24, 'C');
     
-    -- 4. 진료기록 (진료완료 예약 1건에 연결)
+    -- 4. 진료기록(진료완료 예약1건)
     INSERT INTO MEDICAL_RECORD (RECORD_ID, RESERVATION_ID, DIAGNOSIS, PRESCRIPTION, RECORD_DATE)
     VALUES (SEQ_MEDICAL_RECORD.NEXTVAL,
-            (SELECT RESERVATION_ID FROM RESERVATION
-              WHERE RESERVATION_DATE = TRUNC(SYSDATE) - 1 + 9/24),
-            '급성 위염 의심', '위장약 7일분', TRUNC(SYSDATE) - 1 + 9/24);
-            
+            (SELECT RESERVATION_ID FROM RESERVATION WHERE STATUS ='C'),
+            '급성 위염 의심', '위장약 7일분',
+           (SELECT RESERVATION_DATE FROM RESERVATION WHERE STATUS ='C'));
     COMMIT;
     
