@@ -34,12 +34,11 @@ public class ReservationManager {
 
 	}
 
-	// 회원의 전체 예약 내역 조회
 	public List<Reservation> findReservationsByMemberId(Long memberId) throws SQLException {
 		return reservationDAO.findByMemberId(memberId);
 	}
 
-	// 본인 예약인지 확인 -> 상세조회
+	// findReservationById(): 본인 예약인지 확인 -> 상세조회
 	public Reservation findReservationById(Long reservationId, Long memberId) throws SQLException {
 		Reservation reservation = reservationDAO.findById(reservationId);
 
@@ -54,37 +53,30 @@ public class ReservationManager {
 		return reservation;
 	}
 
-	// 특정 의료진의 예약 시간 중복 여부 확인
 	public boolean existsActiveReservation(Long doctorId, Date reservationDate) throws SQLException {
 		return reservationDAO.existsActiveReservation(doctorId, reservationDate);
 
 	}
-	
-	// 특정 의사의 특정 날짜에 이미 예약된 시간 목록 조회
-	public List<String> findReservedTimes(Long doctorId, Date date)
-	        throws SQLException {
 
-	    if (doctorId == null || date == null) {
-	        return new java.util.ArrayList<String>();
-	    }
+	public List<String> findReservedTimes(Long doctorId, Date date) throws SQLException {
 
-	    return reservationDAO.findReservedTimes(doctorId, date);
-	}
-	
-	// 예약 변경 시 본인의 예약을 제외한 예약 시간 조회
-	public List<String> findReservedTimes(
-	        Long doctorId, Date date, Long excludeReservationId)
-	        throws SQLException {
+		if (doctorId == null || date == null) {
+			return new java.util.ArrayList<String>();
+		}
 
-	    if (doctorId == null || date == null) {
-	        return new java.util.ArrayList<String>();
-	    }
-
-	    return reservationDAO.findReservedTimes(
-	            doctorId, date, excludeReservationId);
+		return reservationDAO.findReservedTimes(doctorId, date);
 	}
 
-	// 예약 등록
+	public List<String> findReservedTimes(Long doctorId, Date date, Long excludeReservationId) throws SQLException {
+
+		if (doctorId == null || date == null) {
+			return new java.util.ArrayList<String>();
+		}
+
+		return reservationDAO.findReservedTimes(doctorId, date, excludeReservationId);
+	}
+
+	// createReservation(): 예약 등록
 	public int createReservation(Reservation reservation) throws SQLException {
 
 		Date reserveDateTime = reservation.getReservationDate();
@@ -92,14 +84,11 @@ public class ReservationManager {
 		if (reserveDateTime == null || !reserveDateTime.after(new Date())) {
 			return 0;
 		}
-		
-		// 의사 휴진 여부 확인
-		if (isDoctorOff(
-		        reservation.getDoctor().getDoctorId(),
-		        reserveDateTime)) {
-		    return 0;
+
+		if (isDoctorOff(reservation.getDoctor().getDoctorId(), reserveDateTime)) {
+			return 0;
 		}
-		
+
 		boolean exists = reservationDAO.existsActiveReservation(reservation.getDoctor().getDoctorId(), reserveDateTime);
 
 		if (exists) {
@@ -109,7 +98,7 @@ public class ReservationManager {
 		return reservationDAO.create(reservation);
 	}
 
-	// 예약 변경 -> DAO 재사용
+	// updateReservation(): 예약 변경
 	public int updateReservation(Long reservationId, Long memberId, Date reserveDateTime) throws SQLException {
 		Reservation reservation = reservationDAO.findById(reservationId);
 
@@ -122,26 +111,22 @@ public class ReservationManager {
 		}
 
 		if (!reservation.isCancelable()) {
-		    return 0;
+			return 0;
 		}
 
-		// 변경하려는 예약 시간이 현재보다 미래인지 확인
 		if (reserveDateTime == null || !reserveDateTime.after(new Date())) {
-		    return 0;
+			return 0;
 		}
 
-		// 변경하려는 날짜가 의사의 휴진일인지 확인
-		if (isDoctorOff(
-		        reservation.getDoctor().getDoctorId(),
-		        reserveDateTime)) {
-		    return 0;
+		if (isDoctorOff(reservation.getDoctor().getDoctorId(), reserveDateTime)) {
+			return 0;
 		}
 
 		reservation.changeSchedule(reserveDateTime);
 		return reservationDAO.update(reservation);
 	}
 
-	// 예약 취소
+	// cancelReservation(): 예약 취소
 	public int cancelReservation(Long reservationId, Long memberId) throws SQLException {
 
 		Reservation reservation = reservationDAO.findById(reservationId);
@@ -154,25 +139,26 @@ public class ReservationManager {
 			return 0;
 		}
 
-		if (!reservation.isCancelable()) { // 취소 가능 여부 확인용
+		if (!reservation.isCancelable()) {
 			return 0;
 		}
 
 		return reservationDAO.cancel(reservationId);
 	}
 
-	// 회원의 예정된 예약 내역 조회
+	// getUpcomingReservations(): 회원의 예정된 예약 내역 조회
 	public List<Reservation> getUpcomingReservations(Long memberId) throws SQLException {
 		return reservationDAO.findUpcomingByMemberId(memberId);
 
 	}
 
+	// getRecentReservations(): 회원의 최근 예약 내역 조회
 	public List<Reservation> getRecentReservations(Long memberId) throws SQLException {
 		return reservationDAO.findRecentByMemberId(memberId);
 
 	}
 
-	// Doctor와 연결됨 -> 예약 등록에 필요한 의사 정보 및 진료 일정 조회하기
+	// findReservationFormData(): 예약 등록에 필요한 의사 정보 및 진료 일정 조회하기
 	public ReservationFormData findReservationFormData(Long doctorId) throws SQLException {
 
 		Doctor doctor = doctorDAO.findById(doctorId);
@@ -181,7 +167,6 @@ public class ReservationManager {
 			return null;
 		}
 
-		// 의사 일정 조회
 		List<DoctorSchedule> schedules = doctorScheduleDAO.findByDoctorId(doctorId);
 
 		ReservationFormData formData = new ReservationFormData();
@@ -190,17 +175,15 @@ public class ReservationManager {
 
 		return formData;
 	}
-	
-	// 특정 의사의 특정 날짜 휴진 여부 확인
-	public boolean isDoctorOff(Long doctorId, Date reservationDate)
-	        throws SQLException {
 
-	    if (doctorId == null || reservationDate == null) {
-	        return false;
-	    }
+	// isDoctorOff(): 특정 의사의 특정 날짜 휴진 여부 확인
+	public boolean isDoctorOff(Long doctorId, Date reservationDate) throws SQLException {
 
-	    return doctorOffDAO.existsByDoctorIdAndDate(
-	            doctorId, reservationDate);
+		if (doctorId == null || reservationDate == null) {
+			return false;
+		}
+
+		return doctorOffDAO.existsByDoctorIdAndDate(doctorId, reservationDate);
 	}
 
 	/* =======관리자 기능======= */

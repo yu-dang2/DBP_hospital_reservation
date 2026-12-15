@@ -200,15 +200,13 @@ public class ReservationDAO {
         }
     }
     
-
- // 특정 의사의 특정 날짜에 이미 예약된 시간 목록 조회
+ // findReservedTimes(): 특정 의사의 특정 날짜에 이미 예약된 시간 목록 조회
  public List<String> findReservedTimes(Long doctorId, Date date)
          throws SQLException {
 
      return findReservedTimes(doctorId, date, null);
  }
 
-	// 예약 변경 시 본인의 기존 예약은 조회 대상에서 제외
 	public List<String> findReservedTimes(Long doctorId, Date date, Long excludeReservationId) throws SQLException {
 
 		List<String> reservedTimes = new ArrayList<String>();
@@ -424,7 +422,7 @@ public class ReservationDAO {
         }
     }
     
-    //update(): 예약 일시 변경 (진료 예정 시각 24시간 전까지만 변경 가능) -> 요구사항 명세서 FR-24
+    //update(): 예약 일시 변경 (진료 예정 시각 24시간 전까지만 변경 가능)
     public int update(Reservation reservation) throws SQLException {
         
         JDBCUtil jdbcUtil = new JDBCUtil();
@@ -442,8 +440,7 @@ public class ReservationDAO {
         query.append("    AND R2.STATUS <> 'X' ");
         query.append("    AND R2.RESERVATION_ID <> R.RESERVATION_ID ");
         query.append(") ");
-
-        //+같은 회원의 동일 시간 예약 확인 / 증복처리 로직
+        
         query.append("AND NOT EXISTS ( ");
         query.append("    SELECT 1 ");
         query.append("    FROM RESERVATION R3 ");
@@ -483,14 +480,13 @@ public class ReservationDAO {
         }
     }
     
-    // cancel(): 예약 취소 (진료 예정 시각 24시간 전까지만 취소 가능) -> FR-25, FR-26
+    // cancel(): 예약 취소 (진료 예정 시각 24시간 전까지만 취소 가능)
     public int cancel(Long reservationId) throws SQLException {
         
         JDBCUtil jdbcUtil = new JDBCUtil();
     	StringBuffer query = new StringBuffer();
         query.append("UPDATE RESERVATION ");
         query.append("SET STATUS = 'X', CANCELED_AT = SYSDATE ");
-        //status를 X로 변경하면, existsActiveReservation()에서 X를 중복 검사에서 제외함. (취소 후 재예약이 가능) 
         query.append("WHERE RESERVATION_ID = ? ");
         query.append("AND STATUS = 'R' ");
         query.append("AND RESERVATION_DATE >= SYSDATE + 1 ");
@@ -525,7 +521,7 @@ public class ReservationDAO {
         query.append("FROM RESERVATION ");
         query.append("WHERE MEMBER_ID = ? ");
         query.append("AND RESERVATION_DATE >= SYSDATE ");
-        query.append("AND STATUS = 'R' "); // SYSDATE = 오늘 날짜 및 시각 기준으로 이후의 예약(R)만 검색
+        query.append("AND STATUS = 'R' "); 
 
         jdbcUtil.setSqlAndParameters(query.toString(),
                 new Object[] { memberId });
@@ -544,8 +540,7 @@ public class ReservationDAO {
             jdbcUtil.close();
         }
     }
-    
-    // findById와 search가 함께 조회하는 컬럼을 Reservation 객체로 변환
+
     private Reservation toReservation(ResultSet rs) throws SQLException {
     	GeneralMember member = new GeneralMember();
 

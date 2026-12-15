@@ -14,7 +14,7 @@
 	href="${pageContext.request.contextPath}/resources/css/style.css">
 </head>
 <body>
-
+	<!-- 공통 헤더 -->
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<main class="page">
@@ -39,8 +39,6 @@
 				<!-- 예약 내역 -->
 				<section class="col-lg-9">
 					<h1 class="mb-4">예약 내역</h1>
-
-					<!-- 예약 취소 실패 메시지 -->
 					<c:if test="${not empty errorMessage}">
 						<div class="alert alert-danger" role="alert">
 							<c:out value="${errorMessage}" />
@@ -66,7 +64,6 @@
 												<th>진료 일시</th>
 												<th>진료과 · 의사</th>
 												<th>상태</th>
-												<%--<th>관리</th>--%>
 											</tr>
 										</thead>
 										<tbody id="reservationTbody">
@@ -120,12 +117,8 @@
 																		<c:otherwise>알 수 없음</c:otherwise>
 																	</c:choose>
 															</span></td>
-
-															<td>
-																<%-- 변경·취소는 나중에 연결 --%>
-															</td>
+															<td></td>
 														</tr>
-
 													</c:forEach>
 												</c:otherwise>
 											</c:choose>
@@ -201,7 +194,6 @@ filterButtons.forEach(button => {
 });
 
 //예약 목록 클릭 시 오른쪽 상세 정보 표시
-
 const reservationRows = document.querySelectorAll(".reservation-row");
 const updateButton = document.getElementById("updateReservationBtn");
 const cancelButton = document.getElementById("cancelReservationBtn");
@@ -225,27 +217,21 @@ let selectedReservationId = null;
 
 const contextPath = "${pageContext.request.contextPath}";
 
-// 예약 행 클릭 이벤트
 reservationRows.forEach(row => {
-
     row.addEventListener("click", () => {
 
-        // 기존 선택 표시 제거
         reservationRows.forEach(item => {
             item.classList.remove("selected");
         });
 
-        // 클릭한 행 선택
         row.classList.add("selected");
 
-        // 선택된 예약 ID 저장
         selectedReservationId = row.dataset.reservationId;
         updateActionButtons(
         	    row.dataset.reservationDate,
         	    row.dataset.status
         	);
 
-        // 예약 상세 정보 갱신
         document.getElementById("detailReservationId").textContent =
             row.dataset.reservationId;
 
@@ -272,7 +258,6 @@ reservationRows.forEach(row => {
 
 });
 
-//예약 취소 버튼 클릭
 document.getElementById("cancelReservationBtn").addEventListener("click", () => {
 
     if (!selectedReservationId) {
@@ -305,7 +290,6 @@ document.getElementById("cancelReservationBtn").addEventListener("click", () => 
     form.submit();
 });
 
-// 일시 변경 버튼 클릭 이벤트
 document.getElementById("updateReservationBtn").addEventListener("click", () => {
 
     if (!selectedReservationId) {
@@ -318,6 +302,7 @@ document.getElementById("updateReservationBtn").addEventListener("click", () => 
         + selectedReservationId;
 
 });
+
 </script>
 </body>
 </html>

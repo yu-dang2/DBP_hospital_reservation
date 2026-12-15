@@ -34,15 +34,15 @@
 </div>
 </head>
 <body>
-	<%-- 공통 헤더 --%>
+	<!-- 공통 헤더 -->
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<main class="page">
 		<div class="container-xl">
-			<%-- 진료 정보 / 달력 / 시간 선택 --%>
+			<!-- 진료 정보 / 달력 / 시간 선택 -->
 			<div class="row g-3">
 
-				<%-- 왼쪽: 진료 정보 --%>
+				<!-- 왼쪽: 진료 정보 -->
 				<div class="col-12 col-lg-3">
 					<section class="card-w h-100">
 						<div class="kv">
@@ -67,7 +67,7 @@
 					</section>
 				</div>
 
-				<%-- 가운데: 날짜 선택 --%>
+				<!-- 가운데: 날짜 선택 -->
 				<div class="col-12 col-lg-5">
 					<section class="card-w h-100">
 
@@ -103,7 +103,7 @@
 					</section>
 				</div>
 
-				<%-- 오른쪽: 시간 선택 --%>
+				<!-- 오른쪽: 시간 선택 -->
 				<div class="col-12 col-lg-4">
 					<section class="card-w h-100">
 						<h2 class="mb-3" id="availableTimeTitle">예약 가능 시간</h2>
@@ -115,7 +115,7 @@
 				</div>
 			</div>
 
-			<%-- 하단: 선택 일정 및 예약하기 --%>
+			<!-- 하단: 선택 일정 및 예약하기 -->
 			<section
 				class="card-w mt-3 d-flex flex-column flex-md-row
            justify-content-between align-items-md-center gap-3">
@@ -138,7 +138,6 @@
 
     const today = new Date();
 
-    // 기존 예약 날짜
     const initialDate = "${initialDate}".split("-").map(Number);
     const initialTime = "${initialTime}";
 
@@ -153,7 +152,6 @@
     const monthLabel = document.getElementById("monthLabel");
     const timeSlots = document.getElementById("timeSlots");
     const doctorId = "${reservation.doctor.doctorId}";
- 	// 의사 휴진일 목록
     const doctorOffDates = new Set(
         Array.from(
             document.querySelectorAll("#doctorOffDates [data-date]")
@@ -184,7 +182,6 @@
 
         const requestId = ++reservedTimeRequest;
 
-        // 시간 버튼 생성
         for (let minutes = startMinutes; minutes < endMinutes; minutes += 30) {
 
             const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
@@ -198,7 +195,6 @@
             button.disabled = true;
             button.textContent = timeText;
 
-            // 처음 화면에 들어왔을 때 기존 예약 시간 선택
             if (
                 selectedYear === initialDate[0] &&
                 selectedMonth === initialDate[1] - 1 &&
@@ -213,7 +209,6 @@
 
         updateSelectedSchedule();
 
-        // 날짜별 예약된 시간 조회
         const year = selectedYear;
         const month = String(selectedMonth + 1).padStart(2, "0");
         const day = String(selectedDate).padStart(2, "0");
@@ -235,12 +230,10 @@
 
             const reservedTimes = await response.json();
 
-            // 이전 날짜의 응답이면 무시
             if (requestId !== reservedTimeRequest) {
                 return;
             }
 
-            // 이미 예약된 시간 비활성화
             timeSlots.querySelectorAll(".slot").forEach(button => {
 
                 if (reservedTimes.includes(button.textContent.trim())) {
@@ -261,23 +254,21 @@
         }
     }
 
-    // 선택한 진료과·의사·날짜·시간을 하단에 표시
-function updateSelectedSchedule() {
+	function updateSelectedSchedule() {
+    	const departmentName = "${reservation.doctor.departmentName}";
+    	const doctorName = "${reservation.doctor.name}";
 
-    const departmentName = "${reservation.doctor.departmentName}";
-    const doctorName = "${reservation.doctor.name}";
+    	const dateText =
+        	selectedYear + "년 " + (selectedMonth + 1) + "월 " + selectedDate + "일";
 
-    const dateText =
-        selectedYear + "년 " + (selectedMonth + 1) + "월 " + selectedDate + "일";
+    	const selectedTime =
+        	timeSlots.querySelector(".slot.active")?.textContent.trim();
 
-    const selectedTime =
-        timeSlots.querySelector(".slot.active")?.textContent.trim();
-
-    document.getElementById("selectedSchedule").textContent =
-        dateText +
-        (selectedTime ? " " + selectedTime : "") +
-        " · " + departmentName + " " + doctorName;
-}
+    	document.getElementById("selectedSchedule").textContent =
+        	dateText +
+        	(selectedTime ? " " + selectedTime : "") +
+        	" · " + departmentName + " " + doctorName;
+	}
 
     function renderCalendar() {
         calendar.querySelectorAll(".cal-day, .calendar-empty")
@@ -288,14 +279,12 @@ function updateSelectedSchedule() {
 
         monthLabel.textContent = currentYear + "년 " + (currentMonth + 1) + "월";
 
-        // 해당 월 1일 앞의 빈칸
         for (let i = 0; i < firstDay; i++) {
             const empty = document.createElement("div");
             empty.className = "calendar-empty";
             calendar.appendChild(empty);
         }
 
-        // 날짜 버튼 생성
         for (let day = 1; day <= lastDate; day++) {
             const button = document.createElement("button");
             button.type = "button";
@@ -303,27 +292,22 @@ function updateSelectedSchedule() {
             button.textContent = day;
             
             const date = new Date(currentYear, currentMonth, day);
-
-         // 날짜를 yyyy-MM-dd 형식으로 변환
             const dateText =
                 currentYear + "-" +
                 String(currentMonth + 1).padStart(2, "0") + "-" +
                 String(day).padStart(2, "0");
 
-            // 의사 휴진일은 선택 불가
             if (doctorOffDates.has(dateText)) {
                 button.disabled = true;
                 button.classList.add("off-day");
                 button.textContent = day + " 휴진";
             }
-            
-         // 오늘보다 이전 날짜는 선택 불가
+
          if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
              button.disabled = true;
              button.classList.add("past");
          }
 
-      // 실제 선택한 날짜는 active로 표시
          if (
              currentYear === selectedYear &&
              currentMonth === selectedMonth &&
@@ -332,7 +316,6 @@ function updateSelectedSchedule() {
              button.classList.add("active");
          }
 
-         // 오늘 날짜는 별도 클래스로 표시
          if (
              currentYear === today.getFullYear() &&
              currentMonth === today.getMonth() &&
@@ -388,7 +371,6 @@ function updateSelectedSchedule() {
         renderCalendar();
     });
 
-    // 시간 버튼 선택 처리
 	timeSlots.addEventListener("click", event => {
     	const button = event.target.closest(".slot");
 
@@ -403,7 +385,6 @@ function updateSelectedSchedule() {
 	
 	});
 
-	//예약 변경 버튼 클릭 시 API 전송
 	document.getElementById("updateButton").addEventListener("click", () => {
 
     const timeText =
@@ -435,8 +416,6 @@ function updateSelectedSchedule() {
         body: formData
     	})
     	.then(response => {
-
-        	// 변경 성공 시 컨트롤러가 목록 화면으로 redirect함
         	if (response.redirected) {
             	location.href = response.url;
             	return;
