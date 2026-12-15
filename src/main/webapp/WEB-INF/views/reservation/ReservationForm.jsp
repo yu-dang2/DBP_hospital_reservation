@@ -1,22 +1,48 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <jsp:include page="/WEB-INF/views/common/head.jsp">
 	<jsp:param name="title" value="진료 예약" />
 </jsp:include>
+<style>
+.slot.reserved {
+	text-decoration: line-through;
+	color: #999;
+	background-color: #f1f1f1;
+	border-color: #ddd;
+	cursor: not-allowed;
+	opacity: 0.7;
+}
+
+.cal-day.off-day {
+    background-color: #f1f1f1;
+    color: #aaa;
+    cursor: not-allowed;
+    border-color: #ddd;
+    opacity: 0.7;
+}
+</style>
+<div id="doctorOffDates" hidden>
+	<c:forEach var="off" items="${doctorOffs}">
+		<fmt:formatDate value="${off.offDate}" pattern="yyyy-MM-dd"
+			var="offDateText" />
+		<span data-date="${offDateText}"></span>
+	</c:forEach>
+</div>
 </head>
 <body>
-	<%-- 공통 헤더 --%>
+	<!-- 공통 헤더 -->
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<main class="page">
 		<div class="container-xl">
-			<%-- 진료 정보 / 달력 / 시간 선택 --%>
+			<!-- 진료 정보 / 달력 / 시간 선택 -->
 			<div class="row g-3">
 
-				<%-- 왼쪽: 진료 정보 --%>
+				<!-- 왼쪽: 진료 정보 -->
 				<div class="col-12 col-lg-3">
 					<section class="card-w h-100">
 						<div class="kv">
@@ -32,13 +58,14 @@
 							</div>
 						</div>
 
-
 						<div class="kv">
 							<span>의사</span>
 							<div>
 								<select id="doctorId" name="doctorId">
 									<c:forEach var="doctor" items="${doctors}">
-										<option value="${doctor.doctorId}">${doctor.name}</option>
+										<option value="${doctor.doctorId}"
+											${doctor.doctorId == selectedDoctorId ? 'selected' : ''}>
+											${doctor.name}</option>
 									</c:forEach>
 								</select>
 							</div>
@@ -52,7 +79,7 @@
 					</section>
 				</div>
 
-				<%-- 가운데: 날짜 선택 --%>
+				<!-- 가운데: 날짜 선택 -->
 				<div class="col-12 col-lg-5">
 					<section class="card-w h-100">
 
@@ -67,8 +94,8 @@
 							action="${pageContext.request.contextPath}/reservation"
 							method="get">
 
-							<input type="hidden" name="action" value="showReservationForm">
-							<input type="hidden" name="doctorId" value="${doctorId}">
+							<input type="hidden" name="action" value="showReservationForm"> 
+							<input type="hidden" name="doctorId" value="${selectedDoctorId}">
 
 							<input type="hidden" name="year" id="selectedYear"> <input
 								type="hidden" name="month" id="selectedMonth"> <input
@@ -88,7 +115,7 @@
 					</section>
 				</div>
 
-				<%-- 오른쪽: 시간 선택 --%>
+				<!-- 오른쪽: 시간 선택 -->
 				<div class="col-12 col-lg-4">
 					<section class="card-w h-100">
 						<h2 class="mb-3" id="availableTimeTitle">예약 가능 시간</h2>
@@ -100,7 +127,7 @@
 				</div>
 			</div>
 
-			<%-- 하단: 선택 일정 및 예약하기 --%>
+			<!-- 하단: 선택 일정 및 예약하기 -->
 			<section
 				class="card-w mt-3 d-flex flex-column flex-md-row
            justify-content-between align-items-md-center gap-3">
@@ -119,7 +146,7 @@
 
     const today = new Date();
     let currentYear = today.getFullYear();
-    let currentMonth = today.getMonth(); // JavaScript는 0부터 시작
+    let currentMonth = today.getMonth();
     let selectedDate = today.getDate();
     let selectedYear = today.getFullYear();
     let selectedMonth = today.getMonth();
@@ -127,39 +154,136 @@
     const calendar = document.getElementById("calendar");
     const monthLabel = document.getElementById("monthLabel");
     const timeSlots = document.getElementById("timeSlots");
+
+	let doctorOffDates = new Set(
+    Array.from(
+        document.querySelectorAll("#doctorOffDates [data-date]")
+    ).map(el => el.dataset.date)
+	);
+	
+    console.log("휴진일 목록:", [...doctorOffDates]);
     
-    function renderTimeSlots() {
-        // 선택한 날짜의 요일: 0=일요일, 1=월요일, ... 6=토요일
-        const dayOfWeek = new Date(
-            currentYear,
-            currentMonth,
-            selectedDate
-        ).getDay();
+ 	let reservedTimeRequest = 0;
 
-        // 화요일(2), 목요일(4)은 오후 진료
-        const isAfternoon = dayOfWeek === 2 || dayOfWeek === 4;
+ 	async function loadDoctorOffDates() {
 
-        // 오전 09:00~13:00 / 오후 13:30~17:30
-        // 종료 시각은 슬롯 시작 시각에 포함하지 않음
-        const startMinutes = isAfternoon ? 13 * 60 + 30 : 9 * 60;
-        const endMinutes = isAfternoon ? 17 * 60 + 30 : 13 * 60;
+     const doctorId = doctorSelect.value;
 
-        timeSlots.innerHTML = "";
+     if (!doctorId) {
+         doctorOffDates = new Set();
+         renderCalendar();
+         return;
+     }
 
-        for (let minutes = startMinutes; minutes < endMinutes; minutes += 30) {
-            const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
-            const minute = String(minutes % 60).padStart(2, "0");
+     try {
+         const url = contextPath
+             + "/reservation?action=findDoctorOffDates"
+             + "&doctorId=" + encodeURIComponent(doctorId);
 
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "slot";
-            button.textContent = hour + ":" + minute;
+         const response = await fetch(url);
 
-            timeSlots.appendChild(button);
-        }
+         if (!response.ok) {
+             throw new Error("휴진일 목록을 불러오지 못했습니다.");
+         }
 
-        updateSelectedSchedule();
-    }
+         const offDates = await response.json();
+
+         doctorOffDates = new Set(offDates);
+
+         renderCalendar();
+
+     } catch (error) {
+         console.error("휴진일 조회 오류:", error);
+         alert(error.message);
+     }
+ 	}
+ 
+ 	async function renderTimeSlots() {
+
+     const dayOfWeek = new Date(
+         selectedYear,
+         selectedMonth,
+         selectedDate
+     ).getDay();
+
+     // 화요일, 목요일은 오후 진료
+     const isAfternoon = dayOfWeek === 2 || dayOfWeek === 4;
+
+     const startMinutes = isAfternoon ? 13 * 60 + 30 : 9 * 60;
+     const endMinutes = isAfternoon ? 17 * 60 + 30 : 13 * 60;
+
+     timeSlots.innerHTML = "";
+
+     const requestId = ++reservedTimeRequest;
+
+     for (let minutes = startMinutes; minutes < endMinutes; minutes += 30) {
+
+         const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+         const minute = String(minutes % 60).padStart(2, "0");
+
+         const button = document.createElement("button");
+
+         button.type = "button";
+         button.className = "slot";
+         button.disabled = true; 
+         button.textContent = hour + ":" + minute;
+
+         timeSlots.appendChild(button);
+     }
+
+     updateSelectedSchedule();
+
+     const doctorId = doctorSelect.value;
+
+     if (!doctorId) {
+         return;
+     }
+
+     const year = selectedYear;
+     const month = String(selectedMonth + 1).padStart(2, "0");
+     const day = String(selectedDate).padStart(2, "0");
+
+     const date = year + "-" + month + "-" + day;
+
+     try {
+         const url = contextPath
+             + "/reservation?action=findReservedTimes"
+             + "&doctorId=" + encodeURIComponent(doctorId)
+             + "&date=" + encodeURIComponent(date);
+
+         const response = await fetch(url);
+
+         if (!response.ok) {
+             throw new Error("예약된 시간을 불러오지 못했습니다.");
+         }
+
+         const reservedTimes = await response.json();
+
+         if (requestId !== reservedTimeRequest) {
+             return;
+         }
+
+         // 예약된 시간은 취소선 표시 및 선택 불가
+         timeSlots.querySelectorAll(".slot").forEach(button => {
+
+        	    if (reservedTimes.includes(button.textContent.trim())) {
+        	        button.classList.add("reserved");
+        	        button.classList.remove("active");
+        	        button.disabled = true;
+        	        button.title = "이미 예약된 시간입니다.";
+        	    } else {
+        	        button.disabled = false;
+        	    }
+        	});
+
+        	updateSelectedSchedule();
+
+     } catch (error) {
+         console.error("예약 시간 조회 오류:", error);
+         alert(error.message);
+     }
+ 	}
+
     // 선택한 진료과·의사·날짜·시간을 하단에 표시
     function updateSelectedSchedule() {
         const departmentSelect = document.getElementById("departmentId");
@@ -182,7 +306,9 @@
             " · " + departmentName + " " + doctorName;
     }
 
+
     function renderCalendar() {
+
         calendar.querySelectorAll(".cal-day, .calendar-empty")
             .forEach(element => element.remove());
 
@@ -191,47 +317,58 @@
 
         monthLabel.textContent = currentYear + "년 " + (currentMonth + 1) + "월";
 
-        // 해당 월 1일 앞의 빈칸
         for (let i = 0; i < firstDay; i++) {
             const empty = document.createElement("div");
             empty.className = "calendar-empty";
             calendar.appendChild(empty);
         }
 
-        // 날짜 버튼 생성
         for (let day = 1; day <= lastDate; day++) {
+
             const button = document.createElement("button");
             button.type = "button";
             button.className = "cal-day";
             button.textContent = day;
-            
+
             const date = new Date(currentYear, currentMonth, day);
 
-         // 오늘보다 이전 날짜는 선택 불가
-         if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
-             button.disabled = true;
-             button.classList.add("past");
-         }
+            const dateText =
+                currentYear + "-" +
+                String(currentMonth + 1).padStart(2, "0") + "-" +
+                String(day).padStart(2, "0");
 
-      // 실제 선택한 날짜는 active로 표시
-         if (
-             currentYear === selectedYear &&
-             currentMonth === selectedMonth &&
-             day === selectedDate
-         ) {
-             button.classList.add("active");
-         }
+            // 오늘보다 이전 날짜는 선택 불가
+            if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+                button.disabled = true;
+                button.classList.add("past");
+            }
 
-         // 오늘 날짜는 별도 클래스로 표시
-         if (
-             currentYear === today.getFullYear() &&
-             currentMonth === today.getMonth() &&
-             day === today.getDate()
-         ) {
-             button.classList.add("today");
-         }
+            // 의사 휴진일은 선택 불가
+            if (doctorOffDates.has(dateText)) {
+                button.disabled = true;
+                button.classList.add("off-day");
+                button.textContent = day + " 휴진";
+            }
+
+            if (
+                currentYear === selectedYear &&
+                currentMonth === selectedMonth &&
+                day === selectedDate
+            ) {
+                button.classList.add("active");
+            }
+
+            if (
+                currentYear === today.getFullYear() &&
+                currentMonth === today.getMonth() &&
+                day === today.getDate()
+            ) {
+                button.classList.add("today");
+            }
 
             button.addEventListener("click", () => {
+                if (button.disabled) return;
+
                 selectedDate = day;
                 selectedYear = currentYear;
                 selectedMonth = currentMonth;
@@ -243,18 +380,21 @@
                 calendar.querySelectorAll(".cal-day").forEach(btn => {
                     btn.classList.remove("active");
                 });
+
                 button.classList.add("active");
 
-                const dateText = (currentMonth + 1) + "월 " + day + "일";
-                document.getElementById("availableTimeTitle").textContent =
-                    dateText + " 예약 가능 시간";
+                const selectedDateText = (currentMonth + 1) + "월 " + day + "일";
 
-                renderTimeSlots(); 
+                document.getElementById("availableTimeTitle").textContent =
+                    selectedDateText + " 예약 가능 시간";
+
+                renderTimeSlots();
             });
 
             calendar.appendChild(button);
         }
     }
+
 
     document.getElementById("prevMonth").addEventListener("click", () => {
         currentMonth--;
@@ -278,23 +418,22 @@
         renderCalendar();
     });
 
-    // 시간 버튼 선택 처리
-timeSlots.addEventListener("click", event => {
+	timeSlots.addEventListener("click", event => {
     const button = event.target.closest(".slot");
 
     if (!button) return;
 
     timeSlots.querySelectorAll(".slot").forEach(btn => {
         btn.classList.remove("active");
-    });
+    	});
 
-    button.classList.add("active");
-    updateSelectedSchedule();
-});
-
-    // 진료과 또는 의사를 변경하면 하단 일정도 갱신
+    	button.classList.add("active");
+    	updateSelectedSchedule();
+	});
+	
     document.getElementById("departmentId")
         .addEventListener("change", updateSelectedSchedule);
+    
     const departmentSelect = document.getElementById("departmentId");
     const doctorSelect = document.getElementById("doctorId");
     const reserveButton = document.getElementById("reserveButton");
@@ -338,6 +477,9 @@ timeSlots.addEventListener("click", event => {
 
             doctorSelect.disabled = false;
             reserveButton.disabled = false;
+
+            await loadDoctorOffDates();
+            renderTimeSlots();
             updateSelectedSchedule();
 
         } catch (error) {
@@ -346,10 +488,11 @@ timeSlots.addEventListener("click", event => {
             alert(error.message);
         }
     });
-    document.getElementById("doctorId")
-        .addEventListener("change", updateSelectedSchedule);
-
-    // 예약하기 버튼 클릭 시 API 전송
+    doctorSelect.addEventListener("change", async () => {
+        await loadDoctorOffDates();
+        renderTimeSlots();
+        updateSelectedSchedule();
+    });
     document.getElementById("reserveButton").addEventListener("click", () => {
         const timeText =
             timeSlots.querySelector(".slot.active")?.textContent.trim();
@@ -388,7 +531,6 @@ timeSlots.addEventListener("click", event => {
         .then(async response => {
             const contentType = response.headers.get("content-type") || "";
 
-            // JSON이 아닌 응답은 JSON 파싱을 시도하지 않음
             if (!contentType.includes("application/json")) {
                 if (!response.ok) {
                     throw new Error("예약에 실패했습니다. 날짜와 시간을 확인해주세요.");
@@ -398,24 +540,23 @@ timeSlots.addEventListener("click", event => {
             }
 
             const result = await response.json();
-
-            // JSON 응답에 담긴 서버 메시지는 유지
+            
             if (!response.ok || !result.success) {
                 throw new Error(result.message || "예약에 실패했습니다.");
             }
-
-            // 예약 성공 시 예약 내역으로 이동
+            
             location.href = contextPath + "/reservation?action=listReservations";
         })
         .catch(error => {
             console.error("예약 오류:", error);
             alert(error.message || "예약 처리 중 오류가 발생했습니다.");
         });
-        }); // 예약하기 버튼 click 이벤트 종료
+        });
 
         renderCalendar();
         renderTimeSlots();
         updateSelectedSchedule();
+        
 </script>
 </body>
 </html>

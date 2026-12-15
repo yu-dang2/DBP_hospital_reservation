@@ -17,20 +17,30 @@ public class Reservation {
     private Date createdAt;
     private Date canceledAt;
 
-    // 주요 메서드1: 예약 취소
     public void cancel() {
         this.status = ReservationStatus.CANCELED;
         this.canceledAt = new Date();
     }
 
-    // 주요 메서드2: 예약 일정 변경
     public void changeSchedule(Date reservationDate) {
         this.reservationDate = reservationDate;
     }
 
-    // 주요 메서드3: 예약 취소 가능 여부 확인(임시)
-    // 취소 변경 24시간 제한은 추가해야함
     public boolean isCancelable() {
-        return this.status == ReservationStatus.RESERVED;
+
+        if (this.status != ReservationStatus.RESERVED) {
+            return false;
+        }
+
+        if (this.reservationDate == null) {
+            return false;
+        }
+
+        long remainingTime =
+            this.reservationDate.getTime() - System.currentTimeMillis();
+
+        long requiredTime = 24L * 60 * 60 * 1000;
+
+        return remainingTime >= requiredTime;
     }
 }
