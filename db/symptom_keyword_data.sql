@@ -55,7 +55,7 @@ DELETE FROM SYMPTOM_KEYWORD;
 INSERT INTO SYMPTOM_KEYWORD (KEYWORD_ID, KEYWORD, WEIGHT, DEPT_ID)
 SELECT SEQ_SYMPTOM_KEYWORD.NEXTVAL, TRIM(k.KEYWORD), k.WEIGHT, d.DEPT_ID
 FROM (
-    -- 두통: 신경과 전문, 내과·가정의학과 겹침 (규칙 2, 3)
+    -- 두통
     SELECT '두통' AS KEYWORD, 1.00 AS WEIGHT, '신경과' AS DEPT_NAME FROM DUAL UNION ALL
     SELECT '두통', 0.40, '내과' FROM DUAL UNION ALL
     SELECT '두통', 0.30, '가정의학과' FROM DUAL UNION ALL
@@ -95,13 +95,13 @@ FROM (
     SELECT '안들려', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '이명', 1.00, '이비인후과' FROM DUAL UNION ALL
 
-    -- 기침: 내과 관련 높음, 이비인후과 관련 높음, 가정의학과 겹침
+    -- 기침
     SELECT '기침', 0.80, '내과' FROM DUAL UNION ALL
     SELECT '기침', 0.60, '이비인후과' FROM DUAL UNION ALL
     SELECT '기침', 0.40, '가정의학과' FROM DUAL UNION ALL
     SELECT '가래', 0.80, '내과' FROM DUAL UNION ALL
 
-    -- 발열: 내과 관련 높음, 가정의학과·소아청소년과 겹침
+    -- 발열
     SELECT '발열', 0.70, '내과' FROM DUAL UNION ALL
     SELECT '발열', 0.50, '가정의학과' FROM DUAL UNION ALL
     SELECT '발열', 0.40, '소아청소년과' FROM DUAL UNION ALL
@@ -109,7 +109,7 @@ FROM (
     SELECT '열이 나', 0.50, '가정의학과' FROM DUAL UNION ALL
     SELECT '열이 나', 0.40, '소아청소년과' FROM DUAL UNION ALL
 
-    -- 복통·설사·구토: 내과 전문·관련 높음, 가정의학과 겹침
+    -- 복통·설사·구토
     SELECT '복통', 1.00, '내과' FROM DUAL UNION ALL
     SELECT '복통', 0.40, '가정의학과' FROM DUAL UNION ALL
     SELECT '배가 아', 0.90, '내과' FROM DUAL UNION ALL
@@ -125,7 +125,7 @@ FROM (
     SELECT '변비', 0.90, '내과' FROM DUAL UNION ALL
     SELECT '숨이 차', 0.80, '내과' FROM DUAL UNION ALL
 
-    -- 감기·몸살·피로: 가정의학과 관련 높음, 내과 겹침
+    -- 감기·몸살·피로
     SELECT '감기', 0.70, '가정의학과' FROM DUAL UNION ALL
     SELECT '감기', 0.50, '내과' FROM DUAL UNION ALL
     SELECT '몸살', 0.80, '가정의학과' FROM DUAL UNION ALL
@@ -177,7 +177,7 @@ FROM (
     SELECT '침침', 0.90, '안과' FROM DUAL UNION ALL
     SELECT '눈물', 0.80, '안과' FROM DUAL UNION ALL
 
-    -- 소아청소년과: 환자가 아이임을 나타내는 표현
+    -- 소아청소년과
     SELECT '아이가', 1.00, '소아청소년과' FROM DUAL UNION ALL
     SELECT '아기', 1.00, '소아청소년과' FROM DUAL UNION ALL
     SELECT '어린이', 1.00, '소아청소년과' FROM DUAL UNION ALL
