@@ -294,6 +294,9 @@ public class ReservationController extends HttpServlet {
 
 			request.setAttribute("reservation", reservation);
 
+			Doctor doctor = doctorManager.findDoctor(reservation.getDoctor().getDoctorId());
+			request.setAttribute("doctorOffs", doctor.getOffs());
+
 			request.getRequestDispatcher("/WEB-INF/views/reservation/ReservationUpdateForm.jsp").forward(request,
 					response);
 		}
