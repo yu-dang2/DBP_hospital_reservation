@@ -17,10 +17,19 @@ public class SymptomKeyword {
             return false;
         }
         for (String part : keyword.split("\\+")) {
-            if (!sentence.contains(part)) {
+            if (!containsAny(sentence, part.split("\\|"))) {
                 return false;
             }
         }
         return true;
+    }
+
+    private boolean containsAny(String sentence, String[] words) {
+        for (String word : words) {
+            if (sentence.contains(word)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
