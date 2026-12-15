@@ -2,7 +2,6 @@
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
-<%-- UI 디자인(HTML·CSS 구조)은 AI 도움을 받아 작성, 데이터 연결은 직접 작성 --%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -177,7 +176,7 @@
 									</li>
 								</c:forEach>
 							</ul>
-							<p class="small-note mb-0">공휴일은 외부 공휴일 API로 자동 반영돼요.</p>
+							<p class="small-note mb-0">공휴일은 외부 공휴일 API로 자동 반영됨.</p>
 						</section>
 					</div>
 
