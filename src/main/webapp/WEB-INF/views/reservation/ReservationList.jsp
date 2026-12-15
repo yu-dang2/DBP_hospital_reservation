@@ -25,12 +25,11 @@
 					<div class="card-w side-nav">
 						<div class="label">마이페이지</div>
 
-						<a href="${pageContext.request.contextPath}/members/me"> 마이페이지
-							홈 </a> <a
-							href="${pageContext.request.contextPath}/reservation?action=listReservations"
-							class="active"> 예약 내역 </a> <a href="#">진료 기록</a> <a
+						<a href="${pageContext.request.contextPath}/members/me"> 내 정보 </a> <a
 							href="${pageContext.request.contextPath}/members/me/edit">
-							회원정보 수정 </a> <a
+							정보 수정 </a> <a
+							href="${pageContext.request.contextPath}/reservation?action=listReservations"
+							class="active"> 예약 내역 </a> <a
 							href="${pageContext.request.contextPath}/members/me/withdraw"
 							class="danger"> 회원 탈퇴 </a>
 					</div>
