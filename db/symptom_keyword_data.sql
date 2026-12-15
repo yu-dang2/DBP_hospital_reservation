@@ -82,7 +82,7 @@ FROM (
     SELECT '코가 막', 1.00, '이비인후과' FROM DUAL UNION ALL
     SELECT '재채기', 0.80, '이비인후과' FROM DUAL UNION ALL
     SELECT '인후통', 1.00, '이비인후과' FROM DUAL UNION ALL
-    SELECT '목이 아', 0.90, '이비인후과' FROM DUAL UNION ALL
+    SELECT '목이 아프|목이 아파|목이 아픈|목이 아픕|목이 아팠', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '목이 붓', 0.90, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀 통증', 1.00, '이비인후과' FROM DUAL UNION ALL
     SELECT '귀가 아프', 0.90, '이비인후과' FROM DUAL UNION ALL
@@ -149,8 +149,8 @@ FROM (
     SELECT '골절', 1.00, '정형외과' FROM DUAL UNION ALL
     SELECT '삐었', 1.00, '정형외과' FROM DUAL UNION ALL
     SELECT '어깨', 0.90, '정형외과' FROM DUAL UNION ALL
-    SELECT '발목', 0.90, '정형외과' FROM DUAL UNION ALL
-    SELECT '손목', 0.90, '정형외과' FROM DUAL UNION ALL
+    SELECT '발목', 1.00, '정형외과' FROM DUAL UNION ALL
+    SELECT '손목', 1.00, '정형외과' FROM DUAL UNION ALL
     SELECT '뼈', 0.80, '정형외과' FROM DUAL UNION ALL
 
     -- 피부과
