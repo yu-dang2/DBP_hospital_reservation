@@ -47,9 +47,9 @@
 				<input type="hidden" name="doctorId" value="${doctor.doctorId}">
 				
 				<label for="year" class="form-label small">연도</label>
-				<input id="year" name="year" type="number" >
+				<input id="year" name="year" type="number" class="form-control" required >
 				<label for="month" class="form-label small">월</label>
-				<input id="month" name="month" type="number">
+				<input id="month" name="month" type="number" class="form-control" required min="1" max="12">
 				
 				<button type="submit" class="btn btn-outline-primary">공휴일 등록</button>
 			</form>
@@ -67,12 +67,12 @@
 	            		</div>
 	        		</c:when>
 	        	<c:otherwise>
-	            	<div class="alert alert-info" role="alert">새로 추가된 휴진이 없어요. 이미 있는 휴진입니다.</div>
+	            	<div class="alert alert-info" role="alert">새로 추가된 휴진이 없어요.</div>
         			</c:otherwise>
     			</c:choose>
 			</c:if>
 			<c:if test="${empty doctor}">
-				<div class="card-w dashed text-center text-muted-w py-5">의사를 먼저 조회해세요</div>
+				<div class="card-w dashed text-center text-muted-w py-5">의사를 먼저 조회하세요</div>
 			</c:if>
 
 			<c:if test="${not empty doctor }">
@@ -176,7 +176,7 @@
 									</li>
 								</c:forEach>
 							</ul>
-							<p class="small-note mb-0">공휴일은 외부 공휴일 API로 자동 반영됨.</p>
+							<p class="small-note mb-0">공휴일 등록 버튼을 불러올 수 있습니다.</p>
 						</section>
 					</div>
 
