@@ -57,5 +57,13 @@
     </c:choose>
   </div>
 </main>
+<script>
+  document.getElementById('sym2').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      this.form.requestSubmit();
+    }
+  });
+</script>
 </body>
 </html>
