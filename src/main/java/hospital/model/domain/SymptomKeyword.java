@@ -13,8 +13,14 @@ public class SymptomKeyword {
     private Long deptId;
 
     public boolean matches(String sentence) {
-        return sentence != null
-                && keyword != null
-                && sentence.contains(keyword);
+        if (sentence == null || keyword == null) {
+            return false;
+        }
+        for (String part : keyword.split("\\+")) {
+            if (!sentence.contains(part)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

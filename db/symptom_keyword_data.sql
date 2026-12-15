@@ -21,7 +21,7 @@
 --      서로 다른 부위의 증상이 함께 있으면 이 진료과가 위로 올라오도록 함
 --      (예: 두통 + 복통 → 내과 1.40 · 신경과 1.00 · 가정의학과 0.70)
 --   4. 같은 증상의 다른 표현은 같은 진료과에 가중치를 줌:
---      의학 용어(두통, 복통)는 그대로, 일상 표현(머리가 아, 배가 아)은 0.10 낮게 줌
+--      의학 용어(두통, 복통)는 그대로, 일상 표현(머리+아프, 배+아프)은 0.10 낮게 줌
 --      (일상 표현은 다친 경우 등 다른 원인도 포함하므로)
 --   5. 표현만 다른 키워드(어지러 / 어지럽, 저림 / 저려)는 같은 가중치를 줌
 --
@@ -30,6 +30,8 @@
 --   (예: '어지러' + '어지럽' → 어지러워요, 어지럽고 모두 인식)
 --   단, '귀가 아'처럼 다른 말("귀가 아니라")에도 걸리는 경우는 활용형별로 나눠 등록
 --   (예: '귀가 아프' / '귀가 아파' / '귀가 아픈' / '귀가 아픕' / '귀가 아팠')
+--   '+'로 나눈 키워드는 조각이 문장에 모두 있으면 인식
+--   (예: '머리+아파' → 머리 아파요, 머리가 깨질 듯이 아파요 모두 인식)
 --   UNION ALL로 묶은 문자열 상수는 가장 긴 값 길이에 맞춰 뒤에 공백이 붙으므로 TRIM 처리
 -- =====================================================================
 
@@ -59,9 +61,21 @@ FROM (
     SELECT '두통' AS KEYWORD, 1.00 AS WEIGHT, '신경과' AS DEPT_NAME FROM DUAL UNION ALL
     SELECT '두통', 0.40, '내과' FROM DUAL UNION ALL
     SELECT '두통', 0.30, '가정의학과' FROM DUAL UNION ALL
-    SELECT '머리가 아', 0.90, '신경과' FROM DUAL UNION ALL
-    SELECT '머리가 아', 0.40, '내과' FROM DUAL UNION ALL
-    SELECT '머리가 아', 0.30, '가정의학과' FROM DUAL UNION ALL
+    SELECT '머리+아프', 0.90, '신경과' FROM DUAL UNION ALL
+    SELECT '머리+아파', 0.90, '신경과' FROM DUAL UNION ALL
+    SELECT '머리+아픈', 0.90, '신경과' FROM DUAL UNION ALL
+    SELECT '머리+아픕', 0.90, '신경과' FROM DUAL UNION ALL
+    SELECT '머리+아팠', 0.90, '신경과' FROM DUAL UNION ALL
+    SELECT '머리+아프', 0.40, '내과' FROM DUAL UNION ALL
+    SELECT '머리+아파', 0.40, '내과' FROM DUAL UNION ALL
+    SELECT '머리+아픈', 0.40, '내과' FROM DUAL UNION ALL
+    SELECT '머리+아픕', 0.40, '내과' FROM DUAL UNION ALL
+    SELECT '머리+아팠', 0.40, '내과' FROM DUAL UNION ALL
+    SELECT '머리+아프', 0.30, '가정의학과' FROM DUAL UNION ALL
+    SELECT '머리+아파', 0.30, '가정의학과' FROM DUAL UNION ALL
+    SELECT '머리+아픈', 0.30, '가정의학과' FROM DUAL UNION ALL
+    SELECT '머리+아픕', 0.30, '가정의학과' FROM DUAL UNION ALL
+    SELECT '머리+아팠', 0.30, '가정의학과' FROM DUAL UNION ALL
 
     -- 신경과
     SELECT '어지러', 0.80, '신경과' FROM DUAL UNION ALL
@@ -112,8 +126,16 @@ FROM (
     -- 복통·설사·구토
     SELECT '복통', 1.00, '내과' FROM DUAL UNION ALL
     SELECT '복통', 0.40, '가정의학과' FROM DUAL UNION ALL
-    SELECT '배가 아', 0.90, '내과' FROM DUAL UNION ALL
-    SELECT '배가 아', 0.40, '가정의학과' FROM DUAL UNION ALL
+    SELECT '배+아프', 0.90, '내과' FROM DUAL UNION ALL
+    SELECT '배+아파', 0.90, '내과' FROM DUAL UNION ALL
+    SELECT '배+아픈', 0.90, '내과' FROM DUAL UNION ALL
+    SELECT '배+아픕', 0.90, '내과' FROM DUAL UNION ALL
+    SELECT '배+아팠', 0.90, '내과' FROM DUAL UNION ALL
+    SELECT '배+아프', 0.40, '가정의학과' FROM DUAL UNION ALL
+    SELECT '배+아파', 0.40, '가정의학과' FROM DUAL UNION ALL
+    SELECT '배+아픈', 0.40, '가정의학과' FROM DUAL UNION ALL
+    SELECT '배+아픕', 0.40, '가정의학과' FROM DUAL UNION ALL
+    SELECT '배+아팠', 0.40, '가정의학과' FROM DUAL UNION ALL
     SELECT '설사', 0.90, '내과' FROM DUAL UNION ALL
     SELECT '설사', 0.40, '가정의학과' FROM DUAL UNION ALL
     SELECT '구토', 0.80, '내과' FROM DUAL UNION ALL
