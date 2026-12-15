@@ -95,7 +95,7 @@
     result.className = 'form-text ' + (ok ? 'text-success' : 'text-danger');
   }
 
-  // 아이디 중복 확인 (GET /members/idcheck → JSON {available, message})
+  // 아이디 중복 확인
   btnCheck.addEventListener('click', function () {
     var id = userIdInput.value.trim();
     if (id === '') {
@@ -108,13 +108,13 @@
       .catch(function () { showResult('중복 확인 중 오류가 발생했습니다.', false); });
   });
 
-  // 아이디를 바꾸면 이전 확인 결과를 지운다
+  // 아이디 입력 시 결과 초기화
   userIdInput.addEventListener('input', function () {
     result.textContent = '';
     result.className = 'form-text';
   });
 
-  // 제출 전 비밀번호 검사 (서버에서도 다시 검사함)
+  // 제출 전 비밀번호 검사
   form.addEventListener('submit', function (e) {
     var pw = document.getElementById('password').value;
     var pwc = document.getElementById('passwordConfirm').value;
