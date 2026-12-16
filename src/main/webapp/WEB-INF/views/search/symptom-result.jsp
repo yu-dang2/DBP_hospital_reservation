@@ -44,15 +44,8 @@
                 <span class="rank${st.first ? ' first' : ''}">${st.count}</span>
                 <div class="fw-bold" style="font-size:19px;width:140px"><c:out value="${rec.department.deptName}" /></div>
                 <div class="flex-grow-1" style="min-width:240px">
-                  <div class="d-flex align-items-center gap-3 mb-2">
-                    <%-- 점수 막대: 1위 점수를 100%로 놓고 비교 --%>
-                    <div class="score-bar" role="img" aria-label="유사도 점수 ${rec.score}점"><span style="width:<fmt:formatNumber value='${rec.score * 100 / recommendList[0].score}' maxFractionDigits='0' groupingUsed='false' />%"></span></div>
-                    <span class="fw-semibold small text-nowrap">${rec.score}점</span>
-                  </div>
-                  <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="small-note">일치 증상</span>
-                    <c:forEach var="kw" items="${rec.matchedKeywords}"><span class="chip"><c:out value="${kw}" /></span></c:forEach>
-                  </div>
+                  <%-- 점수 막대: 1위 점수를 100%로 놓고 비교 --%>
+                  <div class="score-bar" role="img" aria-label="관련도 ${st.count}위"><span style="width:<fmt:formatNumber value='${rec.score * 100 / recommendList[0].score}' maxFractionDigits='0' groupingUsed='false' />%"></span></div>
                 </div>
                 <a href="${ctx}/doctor?action=listDoctors&amp;deptId=${rec.department.deptId}" class="btn btn-outline-primary">의사 보기</a>
               </li>
@@ -64,5 +57,13 @@
     </c:choose>
   </div>
 </main>
+<script>
+  document.getElementById('sym2').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      this.form.requestSubmit();
+    }
+  });
+</script>
 </body>
 </html>

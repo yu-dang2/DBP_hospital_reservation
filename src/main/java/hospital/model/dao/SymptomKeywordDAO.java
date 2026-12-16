@@ -47,7 +47,7 @@ public class SymptomKeywordDAO {
         SymptomKeyword keyword = new SymptomKeyword();
         keyword.setKeywordId(rs.getLong("KEYWORD_ID"));
         keyword.setKeyword(rs.getString("KEYWORD"));
-        keyword.setWeight(rs.getInt("WEIGHT"));
+        keyword.setWeight(rs.getDouble("WEIGHT"));
         keyword.setDeptId(rs.getLong("DEPT_ID"));
         return keyword;
     }

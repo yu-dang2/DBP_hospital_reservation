@@ -9,14 +9,27 @@ public class SymptomKeyword {
 
     private Long keywordId;
     private String keyword;
-    private int weight;
+    private double weight;
     private Long deptId;
 
-    // 주요 메서드: 증상 문장에 키워드가 포함되어 있는지 
-    //(임시 메서드, 추후 수정 필요)
     public boolean matches(String sentence) {
-        return sentence != null
-                && keyword != null
-                && sentence.contains(keyword);
+        if (sentence == null || keyword == null) {
+            return false;
+        }
+        for (String part : keyword.split("\\+")) {
+            if (!containsAny(sentence, part.split("\\|"))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean containsAny(String sentence, String[] words) {
+        for (String word : words) {
+            if (sentence.contains(word)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
