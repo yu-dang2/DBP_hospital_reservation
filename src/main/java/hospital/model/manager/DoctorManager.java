@@ -25,7 +25,6 @@ import hospital.model.domain.SymptomRecommendation;
 import hospital.model.exception.DoctorOffNotDeletableException;
 import hospital.model.exception.ExistingDoctorOffException;
 import hospital.model.exception.InvalidScheduleException;
-import hospital.model.exception.InvalidStatusChangeException;
 import hospital.model.exception.InvalidSymptomException;
 
 // 진료과·의사 조회 및 증상 기반 진료과 추천 업무 처리
@@ -40,11 +39,13 @@ public class DoctorManager {
     private SymptomKeywordDAO symptomKeywordDAO;
     private DoctorScheduleDAO doctorScheduleDAO;
     private DoctorOffDAO doctorOffDAO;
+    private ReservationDAO reservationDAO;
     
 
     private DoctorManager() {
         departmentDAO = new DepartmentDAO();
         doctorDAO = new DoctorDAO();
+        reservationDAO = new ReservationDAO();
         symptomKeywordDAO = new SymptomKeywordDAO();
         doctorScheduleDAO = new DoctorScheduleDAO();
         doctorOffDAO = new DoctorOffDAO();
@@ -183,6 +184,10 @@ public class DoctorManager {
     	//같은 날에 휴진이 있는지 확인
     	if(doctorOffDAO.existsByDoctorIdAndDate(off.getDoctorId(), off.getOffDate())){
     		throw new ExistingDoctorOffException("이미 휴진으로 등록된 날짜입니다.");
+    	}
+    	//그날 처리되지 않은 예약이 있는지 확인
+    	if(reservationDAO.existsReservedByDoctorIdAndDate(off.getDoctorId(), off.getOffDate())) {
+    		throw new ExistingDoctorOffException("이미 예약이 완료된 날짜입니다. 휴진을 등록할 수 없습니다.");
     	}
     	//등록 경로 정하기
     	off.setSource(OffSource.MANUAL);
