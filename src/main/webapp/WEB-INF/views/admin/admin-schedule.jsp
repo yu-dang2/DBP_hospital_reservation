@@ -2,7 +2,6 @@
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
-<%-- UI 디자인(HTML·CSS 구조)은 AI 도움을 받아 작성, 데이터 연결은 직접 작성 --%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -31,7 +30,9 @@
 						style="width: 220px">
 						<option value="">의사를 선택해 주세요</option>
 						<c:forEach var="d" items="${doctorList}">
-							<option value="${d.doctorId}" ${doctor.doctorId eq d.doctorId ? 'selected' : ''}><c:out value="${d.departmentName} · ${d.name}"/></option>
+							<option value="${d.doctorId}" ${doctor.doctorId eq d.doctorId ? 'selected' : ''}>
+								<c:out value="${d.departmentName} · ${d.name}"/>
+							</option>
 						</c:forEach>
 					</select>
 				</div>
@@ -39,16 +40,39 @@
 				<p class="small-note pb-2 mb-0">예약 가능 시간은 이 스케줄을 30분 단위로 나눠
 					계산돼요.</p>
 			</form>
+			<form class="d-flex gap-2 align-items-end mb-3"
+				action="${pageContext.request.contextPath}/admin/schedule"
+				method="post">
+				<input type="hidden" name="action" value="syncHolidays">
+				<input type="hidden" name="doctorId" value="${doctor.doctorId}">
+				
+				<label for="year" class="form-label small">연도</label>
+				<input id="year" name="year" type="number" class="form-control" required >
+				<label for="month" class="form-label small">월</label>
+				<input id="month" name="month" type="number" class="form-control" required min="1" max="12">
+				
+				<button type="submit" class="btn btn-outline-primary">공휴일 등록</button>
+			</form>
 
 			<c:if test="${not empty errorMessage}">
 				<div class="alert alert-danger" role="alert">
 					<c:out value="${errorMessage}" />
 				</div>
 			</c:if>
-
+			<c:if test="${not empty param.synced}">
+	    		<c:choose>
+	        		<c:when test="${param.synced > 0}">
+	            		<div class="alert alert-success" role="alert">
+	                		새로 등록된 휴진 <c:out value="${param.synced}"/>개를 추가했습니다.
+	            		</div>
+	        		</c:when>
+	        	<c:otherwise>
+	            	<div class="alert alert-info" role="alert">새로 추가된 휴진이 없어요.</div>
+        			</c:otherwise>
+    			</c:choose>
+			</c:if>
 			<c:if test="${empty doctor}">
-				<div class="card-w dashed text-center text-muted-w py-5">의사를
-					선택하면 진료 시간과 휴진일을 관리할 수 있어요.</div>
+				<div class="card-w dashed text-center text-muted-w py-5">의사를 먼저 조회하세요</div>
 			</c:if>
 
 			<c:if test="${not empty doctor }">
@@ -115,13 +139,12 @@
 
 
 								<div>
-									<label for="offDate" class="form-label small">날짜</label> <input
-										id="offDate" name="offDate" type="date" class="form-control"
-										style="width: 150px">
+									<label for="offDate" class="form-label small">날짜</label> 
+									<input id="offDate" name="offDate" type="date" class="form-control" style="width: 150px">
 								</div>
 								<div class="flex-grow-1">
-									<label for="reason" class="form-label small">사유</label> <input
-										id="reason" name="reason" type="text" class="form-control">
+									<label for="reason" class="form-label small">사유</label>
+									<input id="reason" name="reason" type="text" class="form-control">
 								</div>
 								<button type="submit" class="btn btn-outline-primary">추가</button>
 							</form>
@@ -131,8 +154,8 @@
 									<li
 										class="d-flex align-items-center gap-2 py-2 border-top small">
 										<strong style="width: 130px"><fmt:formatDate
-												value="${off.offDate}" pattern="yyyy-MM-dd (E)" /></strong> <span
-										class="flex-grow-1"> <c:out value="${off.reason}" />
+												value="${off.offDate}" pattern="yyyy-MM-dd (E)" /></strong> 
+												<span class="flex-grow-1"> <c:out value="${off.reason}" />
 									</span>
 									<c:choose>
 										<c:when test="${off.source eq 'HOLIDAY_API'}">
@@ -153,7 +176,7 @@
 									</li>
 								</c:forEach>
 							</ul>
-							<p class="small-note mb-0">공휴일은 외부 공휴일 API로 자동 반영돼요.</p>
+							<p class="small-note mb-0">공휴일 등록 버튼을 불러올 수 있습니다.</p>
 						</section>
 					</div>
 
